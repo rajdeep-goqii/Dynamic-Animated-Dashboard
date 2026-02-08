@@ -18,6 +18,7 @@ export interface SidebarProps {
   isCollapsed?: boolean;
   onCollapse?: (collapsed: boolean) => void;
   onClose?: () => void;
+  activeItem?: string;
   className?: string;
 }
 
@@ -26,6 +27,7 @@ interface SidebarItem {
   icon: ComponentType<{ className?: string }>;
   badge?: string;
   href: string;
+  id: string;
 }
 
 export const Sidebar = ({
@@ -33,11 +35,14 @@ export const Sidebar = ({
   isCollapsed: controlledCollapsed,
   onCollapse,
   onClose,
+  activeItem,
   className = '',
 }: SidebarProps) => {
   const [internalCollapsed, setInternalCollapsed] = useState(false);
+  const [internalActiveItem, setInternalActiveItem] = useState('dashboard');
   
   const isCollapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
+  const currentActiveItem = activeItem !== undefined ? activeItem : internalActiveItem;
   
   const handleCollapse = () => {
     const newCollapsed = !isCollapsed;
@@ -48,15 +53,21 @@ export const Sidebar = ({
     }
   };
 
+  const handleItemClick = (itemId: string) => {
+    if (activeItem === undefined) {
+      setInternalActiveItem(itemId);
+    }
+  };
+
   const sidebarItems: SidebarItem[] = [
-    { label: 'Dashboard', icon: Layers, href: '#dashboard' },
-    { label: 'Database', icon: Database, badge: '3', href: '#database' },
-    { label: 'Processor', icon: Cpu, href: '#processor' },
-    { label: 'Network', icon: Network, badge: 'LIVE', href: '#network' },
-    { label: 'Security', icon: Shield, href: '#security' },
-    { label: 'Analytics', icon: Activity, href: '#analytics' },
-    { label: 'Code', icon: Code, href: '#code' },
-    { label: 'Components', icon: Box, href: '#components' },
+    { id: 'dashboard', label: 'Dashboard', icon: Layers, href: '#dashboard' },
+    { id: 'database', label: 'Database', icon: Database, badge: '3', href: '#database' },
+    { id: 'processor', label: 'Processor', icon: Cpu, href: '#processor' },
+    { id: 'network', label: 'Network', icon: Network, badge: 'LIVE', href: '#network' },
+    { id: 'security', label: 'Security', icon: Shield, href: '#security' },
+    { id: 'analytics', label: 'Analytics', icon: Activity, href: '#analytics' },
+    { id: 'code', label: 'Code', icon: Code, href: '#code' },
+    { id: 'components', label: 'Components', icon: Box, href: '#components' },
   ];
 
   return (
@@ -108,23 +119,44 @@ export const Sidebar = ({
             <ul className="space-y-2">
               {sidebarItems.map((item) => {
                 const Icon = item.icon;
+                const isActive = currentActiveItem === item.id;
                 return (
                   <li key={item.label}>
                     <a
                       href={item.href}
-                      className="flex items-center gap-3 px-3 py-3 rounded-lg text-white/70 hover:text-fire hover:bg-white/5 transition-all glow-effect group relative"
+                      onClick={() => handleItemClick(item.id)}
+                      className={`
+                        flex items-center gap-3 px-3 py-3 rounded-lg transition-all glow-effect group relative
+                        ${isActive 
+                          ? 'bg-fire/10 text-fire border border-fire/30 fire-glow' 
+                          : 'text-white/70 hover:text-fire hover:bg-white/5 border border-transparent'
+                        }
+                      `}
                       title={isCollapsed ? item.label : undefined}
+                      aria-current={isActive ? 'page' : undefined}
                     >
-                      <Icon className="w-5 h-5 text-fire/80 group-hover:text-fire transition-colors flex-shrink-0" />
+                      <Icon className={`
+                        w-5 h-5 transition-colors flex-shrink-0
+                        ${isActive ? 'text-fire' : 'text-fire/80 group-hover:text-fire'}
+                      `} />
                       
                       {!isCollapsed && (
                         <>
-                          <span className="text-sm font-medium flex-1 group-hover:text-fire">
+                          <span className={`
+                            text-sm font-medium flex-1
+                            ${isActive ? 'text-fire' : 'group-hover:text-fire'}
+                          `}>
                             {item.label}
                           </span>
                           
                           {item.badge && (
-                            <span className="px-2 py-0.5 text-xs font-semibold bg-fire/20 text-fire rounded-full border border-fire/30">
+                            <span className={`
+                              px-2 py-0.5 text-xs font-semibold rounded-full border
+                              ${isActive 
+                                ? 'bg-fire/30 text-fire border-fire/50' 
+                                : 'bg-fire/20 text-fire border-fire/30'
+                              }
+                            `}>
                               {item.badge}
                             </span>
                           )}
