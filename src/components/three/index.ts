@@ -1,6 +1,14 @@
 export { default as Scene3D } from './Scene3D';
 export { default as DataBars3D } from './DataBars3D';
+export { default as ParticleField } from './ParticleField';
 export { default as ParticleSystem } from './ParticleSystem';
+export { default as DataGlobe } from './DataGlobe';
+export { default as NetworkGraph3D } from './NetworkGraph3D';
+export { default as WaveTerrain } from './WaveTerrain';
+export { default as CyberpunkLogo } from './CyberpunkLogo';
+export { default as DataHelix } from './DataHelix';
+export { default as ThreeShowcase } from './ThreeShowcase';
+export { default as CompositeScene } from './CompositeScene';
 export { default as CameraControls } from './CameraControls';
 export { default as CameraControlsUI } from './CameraControlsUI';
 export { default as InteractiveScene } from './InteractiveScene';
@@ -10,6 +18,8 @@ export { default as CinematicCamera, useCinematicCamera } from './CinematicCamer
 export { default as CameraDemo } from './CameraDemo';
 
 export type { DataBar } from './DataBars3D';
+export type { GlobeDataPoint } from './DataGlobe';
+export type { GraphNode, GraphLink } from './NetworkGraph3D';
 export type { CameraControlsProps, CameraMode, CameraPreset } from './CameraControls';
 export type { CameraControlsUIProps } from './CameraControlsUI';
 export type { FlyControlsProps } from './FlyControls';
