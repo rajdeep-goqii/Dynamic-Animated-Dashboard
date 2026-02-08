@@ -1,0 +1,54 @@
+import { forwardRef, InputHTMLAttributes, ReactNode } from 'react';
+import { cn } from '@/lib/utils';
+
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  error?: boolean;
+  success?: boolean;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
+}
+
+const Input = forwardRef<HTMLInputElement, InputProps>(
+  ({ className, error, success, leftIcon, rightIcon, ...props }, ref) => {
+    const baseStyles = 'w-full bg-shadow border rounded-lg px-4 py-2 text-white placeholder:text-gray-500 focus:outline-none transition-all duration-300 data-custom-cursor-mount';
+
+    const stateStyles = error
+      ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/50'
+      : success
+      ? 'border-green-500 focus:border-green-500 focus:ring-2 focus:ring-green-500/50'
+      : 'border-white/20 focus:border-fire focus:ring-2 focus:ring-fire/50 focus:shadow-[0_0_15px_rgba(255,107,53,0.2)]';
+
+    const paddingStyles = leftIcon && rightIcon
+      ? 'pl-10 pr-10'
+      : leftIcon
+      ? 'pl-10'
+      : rightIcon
+      ? 'pr-10'
+      : '';
+
+    return (
+      <div className="relative">
+        {leftIcon && (
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            {leftIcon}
+          </div>
+        )}
+        <input
+          ref={ref}
+          className={cn(baseStyles, stateStyles, paddingStyles, className)}
+          data-custom-cursor-mount
+          {...props}
+        />
+        {rightIcon && (
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+            {rightIcon}
+          </div>
+        )}
+      </div>
+    );
+  }
+);
+
+Input.displayName = 'Input';
+
+export default Input;
