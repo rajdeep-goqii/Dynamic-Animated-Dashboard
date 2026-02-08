@@ -14,7 +14,7 @@ npm install
 ## Tech Stack
 - **Framework**: Next.js 14 (App Router)
 - **Language**: TypeScript (strict mode enabled)
-- **Styling**: Tailwind CSS
+- **Styling**: Tailwind CSS v4
 - **Linting**: ESLint with Next.js config
 
 ## Architecture
@@ -23,10 +23,12 @@ This is a Next.js 14 project using the App Router architecture with:
 - App directory structure under `src/app/`
 - Server Components by default
 - File-based routing
+- Tailwind CSS v4 with custom Fire & Shadow design system
 
 ## Code Conventions
 - TypeScript strict mode enabled - no `any` types allowed
 - All compiler options configured for maximum type safety
 - Using App Router conventions (layout.tsx, page.tsx)
-- Tailwind CSS for styling with utility-first approach
+- Tailwind CSS v4 for styling with utility-first approach
+- Custom design system with Fire & Shadow color palette
 - ESLint for code quality enforcement
