@@ -33,3 +33,10 @@ export {
   type RealtimeStreamConfig,
   type HierarchicalDataPoint,
 } from './mockData';
+
+export {
+  generatePredictions,
+  combineHistoricalAndPredictions,
+  type PredictionPoint,
+  type PredictionConfig,
+} from './ai';
