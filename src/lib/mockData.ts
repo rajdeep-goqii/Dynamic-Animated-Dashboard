@@ -377,3 +377,24 @@ function normalRandom(): number {
   const u2 = Math.random();
   return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
 }
+
+/**
+ * Generates a single real-time data point for streaming applications
+ * @returns A data point with timestamp and value
+ */
+let currentRealtimeValue = 100;
+
+export function generateRealtimeDataPoint(): { timestamp: number; value: number } {
+  const volatility = 0.15;
+  const trend = 0.01;
+  
+  const randomChange = (Math.random() - 0.5) * 2 * volatility * currentRealtimeValue;
+  const trendChange = trend * currentRealtimeValue;
+  currentRealtimeValue += randomChange + trendChange;
+  currentRealtimeValue = Math.max(10, Math.min(200, currentRealtimeValue));
+  
+  return {
+    timestamp: Date.now(),
+    value: Math.round(currentRealtimeValue * 100) / 100,
+  };
+}
