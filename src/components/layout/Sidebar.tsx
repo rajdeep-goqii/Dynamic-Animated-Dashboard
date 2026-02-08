@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { ComponentType } from 'react';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
@@ -42,10 +41,11 @@ export const Sidebar = ({
   className = '',
 }: SidebarProps) => {
   const [internalCollapsed, setInternalCollapsed] = useState(false);
-  const pathname = usePathname();
-  
+  const location = useLocation();
+  const pathname = location.pathname;
+
   const isCollapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
-  
+
   const handleCollapse = () => {
     const newCollapsed = !isCollapsed;
     if (onCollapse) {
@@ -93,13 +93,13 @@ export const Sidebar = ({
           <div className="flex items-center justify-between p-4 border-b border-white/10">
             {!isCollapsed && (
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-fire to-orange-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-linear-to-br from-fire to-orange-600 flex items-center justify-center">
                   <Layers className="w-5 h-5 text-white" />
                 </div>
                 <span className="font-bold text-fire gradient-text">MENU</span>
               </div>
             )}
-            
+
             <motion.button
               onClick={handleCollapse}
               className="p-2 rounded-lg hover:bg-white/10 transition-colors fire-glow ml-auto"
@@ -122,17 +122,17 @@ export const Sidebar = ({
             <ul className="space-y-2">
               {sidebarItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeItem !== undefined 
-                  ? activeItem === item.id 
+                const isActive = activeItem !== undefined
+                  ? activeItem === item.id
                   : pathname === item.href || (pathname === '/' && item.href === '/dashboard');
-                
+
                 const content = (
                   <>
                     <Icon className={`
-                      w-5 h-5 transition-colors flex-shrink-0
+                      w-5 h-5 transition-colors shrink-0
                       ${isActive ? 'text-fire' : 'text-fire/80 group-hover:text-fire'}
                     `} />
-                    
+
                     {!isCollapsed && (
                       <>
                         <span className={`
@@ -141,12 +141,12 @@ export const Sidebar = ({
                         `}>
                           {item.label}
                         </span>
-                        
+
                         {item.badge && (
                           <span className={`
                             px-2 py-0.5 text-xs font-semibold rounded-full border
-                            ${isActive 
-                              ? 'bg-fire/30 text-fire border-fire/50' 
+                            ${isActive
+                              ? 'bg-fire/30 text-fire border-fire/50'
                               : 'bg-fire/20 text-fire border-fire/30'
                             }
                           `}>
@@ -164,8 +164,8 @@ export const Sidebar = ({
 
                 const className = `
                   flex items-center gap-3 px-3 py-3 rounded-lg transition-all glow-effect group relative
-                  ${isActive 
-                    ? 'bg-fire/10 text-fire border border-fire/30 fire-glow' 
+                  ${isActive
+                    ? 'bg-fire/10 text-fire border border-fire/30 fire-glow'
                     : 'text-white/70 hover:text-fire hover:bg-white/5 border border-transparent'
                   }
                 `;
@@ -181,7 +181,7 @@ export const Sidebar = ({
                       transition={hoverSpringConfig}
                     >
                       <Link
-                        href={item.href}
+                        to={item.href}
                         className={className}
                         title={isCollapsed ? item.label : undefined}
                         aria-current={isActive ? 'page' : undefined}
@@ -198,9 +198,8 @@ export const Sidebar = ({
 
           <div className="p-4 border-t border-white/10">
             <div
-              className={`glass-card p-3 border-fire/30 ${
-                isCollapsed ? 'flex justify-center' : ''
-              }`}
+              className={`glass-card p-3 border-fire/30 ${isCollapsed ? 'flex justify-center' : ''
+                }`}
             >
               {isCollapsed ? (
                 <Activity className="w-5 h-5 text-fire animate-pulse" />
@@ -216,7 +215,7 @@ export const Sidebar = ({
                       <span className="text-fire">78%</span>
                     </div>
                     <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-fire to-orange-500 w-[78%] animate-pulse" />
+                      <div className="h-full bg-linear-to-r from-fire to-orange-500 w-[78%] animate-pulse" />
                     </div>
                   </div>
                 </div>
