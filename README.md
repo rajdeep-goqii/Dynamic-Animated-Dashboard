@@ -1,112 +1,119 @@
-# Dynamic Animated Dashboard
+# Cyberpunk Layout Components
 
-A modern Next.js 14+ application with TypeScript, Tailwind CSS v4, and various animation and visualization libraries.
+A collection of React layout components with a cyberpunk aesthetic featuring glass morphism effects and the Fire & Shadow color scheme.
 
-## Tech Stack
+## Components
 
-- **Next.js 15** - React framework with App Router
-- **TypeScript 5** - Strict type checking enabled
-- **Tailwind CSS v4** - Utility-first CSS framework
-- **Framer Motion** - Animation library
-- **Zustand** - State management
-- **Recharts** - Chart library
-- **Three.js & React Three Fiber** - 3D graphics
-- **React Three Drei** - Three.js helpers
-- **Lucide React** - Icon library
-- **date-fns** - Date utility library
+### Header
+Navigation header with:
+- Fire & Shadow color scheme (#FF6B35 on #000000/#0F0F0F)
+- Glow effects on hover
+- Responsive navigation menu
+- Mobile menu toggle
+- Lucide React icons
 
-## Getting Started
+### Sidebar
+Collapsible sidebar with:
+- Glass morphism effects
+- Expandable/collapsible state
+- Status indicators with badges
+- System status widget
+- Mobile overlay
+- Smooth transitions
 
-### Development Server
+### Footer
+Minimal footer with:
+- Brand identity
+- Social media links
+- Copyright information
+- Consistent styling
+
+### Container
+Content wrapper with:
+- Configurable max-width constraints (sm, md, lg, xl, 2xl, full)
+- Flexible padding options (none, sm, md, lg)
+- Responsive design
+- Centered content
+
+## Features
+
+- ✨ Full TypeScript support with proper prop types
+- 🎨 Cyberpunk aesthetic with glass morphism
+- 🔥 Fire & Shadow color scheme
+- ✨ Glow effects on interactive elements
+- 📱 Fully responsive design with Tailwind CSS v4
+- 🎯 Custom cursor mount points via `data-custom-cursor-mount` attributes
+- ⚡ Lucide React icons throughout
+
+## CSS Classes
+
+### gradient-text
+Creates an animated gradient text effect in fire colors:
+```tsx
+<h1 className="gradient-text">Title</h1>
+```
+
+### glass-card
+Applies glass morphism effect with backdrop blur:
+```tsx
+<div className="glass-card">Content</div>
+```
+
+### glow-effect
+Adds hover glow animations:
+```tsx
+<button className="glow-effect">Button</button>
+```
+
+### fire-glow
+Box shadow glow effect in fire color:
+```tsx
+<div className="fire-glow">Content</div>
+```
+
+## Custom Cursor Integration
+
+All components include `data-custom-cursor-mount` attributes on their root elements, preparing them for future custom cursor animations.
+
+## Usage
+
+```tsx
+import { Header, Sidebar, Footer, Container } from './components/layout';
+
+function App() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar 
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+      <div className="flex flex-col flex-1">
+        <Header onMenuToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
+        <main className="flex-1">
+          <Container maxWidth="xl" padding="lg">
+            {/* Your content */}
+          </Container>
+        </main>
+        <Footer />
+      </div>
+    </div>
+  );
+}
+```
+
+## Development
 
 ```bash
+npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the application.
+## Tech Stack
 
-### Build
-
-```bash
-npm run build
-```
-
-### Production Server
-
-```bash
-npm start
-```
-
-### Linting
-
-```bash
-npm run lint
-```
-
-## TypeScript Configuration
-
-The project uses strict TypeScript configuration with all strict type-checking options enabled:
-
-- `strict: true`
-- `noImplicitAny: true`
-- `strictNullChecks: true`
-- `strictFunctionTypes: true`
-- `strictBindCallApply: true`
-- `strictPropertyInitialization: true`
-- `noImplicitThis: true`
-- `alwaysStrict: true`
-- `noUnusedLocals: true`
-- `noUnusedParameters: true`
-- `noImplicitReturns: true`
-- `noFallthroughCasesInSwitch: true`
-- `noUncheckedIndexedAccess: true`
-- `noImplicitOverride: true`
-- `noPropertyAccessFromIndexSignature: true`
-
-## Tailwind CSS v4
-
-The project uses Tailwind CSS v4 with the `@import "tailwindcss"` directive in `app/globals.css`.
-
-## Project Structure
-
-```
-├── app/
-│   ├── globals.css      # Global styles with Tailwind v4 import
-│   ├── layout.tsx       # Root layout
-│   └── page.tsx         # Home page
-├── lib/
-│   └── utils.ts         # Utility functions (cn helper)
-├── public/              # Static assets
-├── next.config.ts       # Next.js configuration
-├── tailwind.config.ts   # Tailwind CSS configuration
-├── tsconfig.json        # TypeScript configuration
-└── package.json         # Dependencies and scripts
-```
-
-## Installed Dependencies
-
-### Production Dependencies
-- `next` - React framework
-- `react` & `react-dom` - React library
-- `framer-motion` - Animation library
-- `zustand` - State management
-- `recharts` - Charting library
-- `three` - 3D graphics library
-- `@react-three/fiber` - React renderer for Three.js
-- `@react-three/drei` - Helper components for React Three Fiber
-- `lucide-react` - Icon library
-- `clsx` - Utility for constructing className strings
-- `tailwind-merge` - Merge Tailwind CSS classes
-- `date-fns` - Date utility library
-
-### Development Dependencies
-- `typescript` - TypeScript compiler
-- `@types/react` - React type definitions
-- `@types/react-dom` - React DOM type definitions
-- `@types/node` - Node.js type definitions
-- `@types/three` - Three.js type definitions
-- `tailwindcss` - Tailwind CSS framework
-- `postcss` - CSS processor
-- `autoprefixer` - PostCSS plugin
-- `eslint` - Linting utility
-- `eslint-config-next` - Next.js ESLint configuration
+- React 18
+- TypeScript
+- Tailwind CSS v4
+- Vite
+- Lucide React Icons

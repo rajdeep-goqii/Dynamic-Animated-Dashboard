@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #000000;
+    color: white;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    background: linear-gradient(to right, #FF6B35, #ff8c42, #ef4444);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradient-shift 3s ease infinite;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.5rem;
+    box-shadow: 
+      0 8px 32px 0 rgba(0, 0, 0, 0.37),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .glow-effect {
+    transition: all 0.3s ease;
+  }
+
+  .glow-effect:hover {
+    text-shadow: 0 0 10px rgba(255, 107, 53, 0.8), 0 0 20px rgba(255, 107, 53, 0.6);
+    filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.5));
+  }
+
+  .fire-glow {
+    box-shadow: 0 0 15px rgba(255, 107, 53, 0.3);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .fire-glow:hover {
+    box-shadow: 0 0 25px rgba(255, 107, 53, 0.6), 0 0 40px rgba(255, 107, 53, 0.4);
+  }
+}
+
+@layer utilities {
+  .custom-cursor-mount {
+    cursor: none;
+  }
+}
+
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { 
+    box-shadow: 0 0 5px rgba(255, 107, 53, 0.5), 0 0 10px rgba(255, 107, 53, 0.3);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(255, 107, 53, 0.8), 0 0 30px rgba(255, 107, 53, 0.5);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.bg-shadow-dark {
+  background-color: #000000;
+}
+
+.bg-shadow {
+  background-color: #0F0F0F;
+}
+
+.text-fire {
+  color: #FF6B35;
+}
+
+.border-fire {
+  border-color: #FF6B35;
+}
+
+.bg-fire {
+  background-color: #FF6B35;
+}
