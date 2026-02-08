@@ -24,6 +24,8 @@ import { generateTimeSeriesData, generateCategoryData, generateMultiSeriesData }
 import { format } from 'date-fns';
 import { MetricsGrid, ChartsGrid } from '../components/layout';
 import { ParallaxSection } from '../components/animations/ParallaxSection';
+import { Scene3D, ParticleSystem } from '../components/three';
+import { useUIStore } from '../store/uiStore';
 
 const container = {
   hidden: { opacity: 0 },
@@ -174,6 +176,8 @@ function CustomTooltip({ active, payload, label }: TooltipProps) {
 }
 
 export default function DashboardPage() {
+  const particlesEnabled = useUIStore((state) => state.particlesEnabled);
+  
   const revenueData = generateMultiSeriesData(
     ['Revenue', 'Target'],
     {
@@ -247,8 +251,15 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-shadow-dark">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen bg-shadow-dark relative">
+      {particlesEnabled && (
+        <div className="fixed inset-0 z-0 pointer-events-none">
+          <Scene3D camera={{ position: [0, 0, 10], fov: 75 }}>
+            <ParticleSystem />
+          </Scene3D>
+        </div>
+      )}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
         <ParallaxSection speed={30}>
           <motion.section
             initial="hidden"
