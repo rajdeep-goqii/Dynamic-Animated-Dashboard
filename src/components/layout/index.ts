@@ -12,3 +12,6 @@ export type { ContainerProps } from './Container';
 
 export { Grid, MetricsGrid, ChartsGrid } from './Grid';
 export type { GridProps, MetricsGridProps, ChartsGridProps } from './Grid';
+
+export { DashboardLayout } from './DashboardLayout';
+export type { DashboardLayoutProps } from './DashboardLayout';
