@@ -18,3 +18,18 @@ export {
   type Debounced,
   type Throttled,
 } from './utils';
+
+export {
+  generateTimeSeriesData,
+  generateCategoryData,
+  generateMetricData,
+  generateRealtimeStream,
+  generateMultiSeriesData,
+  generateHierarchicalData,
+  generateDistributionData,
+  type TimeSeriesConfig,
+  type CategoryDataConfig,
+  type MetricConfig,
+  type RealtimeStreamConfig,
+  type HierarchicalDataPoint,
+} from './mockData';
