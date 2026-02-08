@@ -1,8 +1,7 @@
 import { Menu, X, Zap, Search, User, Bell, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, useLocation } from 'react-router-dom';
 
 export interface HeaderProps {
   title?: string;
@@ -23,7 +22,8 @@ export const Header = ({
 }: HeaderProps) => {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-  const pathname = usePathname();
+  const location = useLocation();
+  const pathname = location.pathname;
 
   const userMenuItems = [
     { label: 'Profile', icon: User, href: '/profile' },
@@ -57,7 +57,7 @@ export const Header = ({
               )}
             </motion.button>
           )}
-          
+
           <div className="flex items-center gap-2">
             <Zap className="w-7 h-7 text-fire animate-glow-pulse" />
             <h1 className="text-xl md:text-2xl font-bold gradient-text tracking-wider">
@@ -69,15 +69,13 @@ export const Header = ({
         {showSearch && (
           <div className="hidden md:flex flex-1 max-w-md mx-4">
             <div
-              className={`flex items-center gap-2 w-full px-4 py-2 rounded-lg glass-card border transition-all ${
-                isSearchFocused
+              className={`flex items-center gap-2 w-full px-4 py-2 rounded-lg glass-card border transition-all ${isSearchFocused
                   ? 'border-fire/50 fire-glow'
                   : 'border-white/10 hover:border-fire/30'
-              }`}
+                }`}
             >
-              <Search className={`w-4 h-4 transition-colors ${
-                isSearchFocused ? 'text-fire' : 'text-white/60'
-              }`} />
+              <Search className={`w-4 h-4 transition-colors ${isSearchFocused ? 'text-fire' : 'text-white/60'
+                }`} />
               <input
                 type="text"
                 placeholder="Search..."
@@ -119,7 +117,7 @@ export const Header = ({
                 }}
                 transition={hoverSpringConfig}
               >
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-fire to-orange-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-linear-to-br from-fire to-orange-600 flex items-center justify-center">
                   <User className="w-5 h-5 text-white" />
                 </div>
               </motion.button>
@@ -143,13 +141,12 @@ export const Header = ({
                           const isActive = pathname === item.href;
                           return (
                             <li key={item.label}>
-                              <Link href={item.href} legacyBehavior passHref>
-                                <motion.a
-                                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all glow-effect ${
-                                    isActive
+                              <Link to={item.href}>
+                                <motion.div
+                                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all glow-effect ${isActive
                                       ? 'text-fire bg-white/5'
                                       : 'text-white/70 hover:text-fire hover:bg-white/5'
-                                  }`}
+                                    }`}
                                   onClick={() => setIsUserMenuOpen(false)}
                                   whileHover={{
                                     x: 4,
@@ -159,7 +156,7 @@ export const Header = ({
                                 >
                                   <Icon className="w-4 h-4" />
                                   <span>{item.label}</span>
-                                </motion.a>
+                                </motion.div>
                               </Link>
                             </li>
                           );
@@ -167,7 +164,7 @@ export const Header = ({
                       </ul>
                     </nav>
                     <div className="p-2 border-t border-white/10">
-                      <motion.button 
+                      <motion.button
                         className="w-full px-3 py-2 text-sm text-fire hover:bg-white/5 rounded-lg transition-all text-left"
                         whileHover={{
                           x: 4,
