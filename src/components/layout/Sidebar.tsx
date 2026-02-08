@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ComponentType } from 'react';
 import { motion } from 'framer-motion';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
@@ -40,10 +41,9 @@ export const Sidebar = ({
   className = '',
 }: SidebarProps) => {
   const [internalCollapsed, setInternalCollapsed] = useState(false);
-  const [internalActiveItem, setInternalActiveItem] = useState('dashboard');
+  const location = useLocation();
   
   const isCollapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
-  const currentActiveItem = activeItem !== undefined ? activeItem : internalActiveItem;
   
   const handleCollapse = () => {
     const newCollapsed = !isCollapsed;
@@ -54,21 +54,15 @@ export const Sidebar = ({
     }
   };
 
-  const handleItemClick = (itemId: string) => {
-    if (activeItem === undefined) {
-      setInternalActiveItem(itemId);
-    }
-  };
-
   const sidebarItems: SidebarItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: Layers, href: '#dashboard' },
+    { id: 'dashboard', label: 'Dashboard', icon: Layers, href: '/dashboard' },
+    { id: 'analytics', label: 'Analytics', icon: Activity, href: '/analytics' },
+    { id: 'realtime', label: 'Real-time', icon: Network, badge: 'LIVE', href: '/realtime' },
+    { id: '3d', label: '3D Viz', icon: Box, href: '/3d' },
     { id: 'database', label: 'Database', icon: Database, badge: '3', href: '#database' },
     { id: 'processor', label: 'Processor', icon: Cpu, href: '#processor' },
-    { id: 'network', label: 'Network', icon: Network, badge: 'LIVE', href: '#network' },
     { id: 'security', label: 'Security', icon: Shield, href: '#security' },
-    { id: 'analytics', label: 'Analytics', icon: Activity, href: '#analytics' },
     { id: 'code', label: 'Code', icon: Code, href: '#code' },
-    { id: 'components', label: 'Components', icon: Box, href: '#components' },
   ];
 
   const hoverSpringConfig = { stiffness: 300, damping: 30 };
@@ -127,60 +121,92 @@ export const Sidebar = ({
             <ul className="space-y-2">
               {sidebarItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = currentActiveItem === item.id;
+                const isActive = activeItem !== undefined 
+                  ? activeItem === item.id 
+                  : location.pathname === item.href || (location.pathname === '/' && item.href === '/dashboard');
+                const isExternalLink = item.href.startsWith('#');
+                
+                const content = (
+                  <>
+                    <Icon className={`
+                      w-5 h-5 transition-colors flex-shrink-0
+                      ${isActive ? 'text-fire' : 'text-fire/80 group-hover:text-fire'}
+                    `} />
+                    
+                    {!isCollapsed && (
+                      <>
+                        <span className={`
+                          text-sm font-medium flex-1
+                          ${isActive ? 'text-fire' : 'group-hover:text-fire'}
+                        `}>
+                          {item.label}
+                        </span>
+                        
+                        {item.badge && (
+                          <span className={`
+                            px-2 py-0.5 text-xs font-semibold rounded-full border
+                            ${isActive 
+                              ? 'bg-fire/30 text-fire border-fire/50' 
+                              : 'bg-fire/20 text-fire border-fire/30'
+                            }
+                          `}>
+                            {item.badge}
+                          </span>
+                        )}
+                      </>
+                    )}
+
+                    {isCollapsed && item.badge && (
+                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-fire rounded-full animate-pulse" />
+                    )}
+                  </>
+                );
+
+                const className = `
+                  flex items-center gap-3 px-3 py-3 rounded-lg transition-all glow-effect group relative
+                  ${isActive 
+                    ? 'bg-fire/10 text-fire border border-fire/30 fire-glow' 
+                    : 'text-white/70 hover:text-fire hover:bg-white/5 border border-transparent'
+                  }
+                `;
+
                 return (
                   <li key={item.label}>
-                    <motion.a
-                      href={item.href}
-                      onClick={() => handleItemClick(item.id)}
-                      className={`
-                        flex items-center gap-3 px-3 py-3 rounded-lg transition-all glow-effect group relative
-                        ${isActive 
-                          ? 'bg-fire/10 text-fire border border-fire/30 fire-glow' 
-                          : 'text-white/70 hover:text-fire hover:bg-white/5 border border-transparent'
-                        }
-                      `}
-                      title={isCollapsed ? item.label : undefined}
-                      aria-current={isActive ? 'page' : undefined}
-                      whileHover={{
-                        x: isActive ? 0 : 4,
-                        scale: isActive ? 1 : 1.02,
-                        boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
-                      }}
-                      transition={hoverSpringConfig}
-                    >
-                      <Icon className={`
-                        w-5 h-5 transition-colors flex-shrink-0
-                        ${isActive ? 'text-fire' : 'text-fire/80 group-hover:text-fire'}
-                      `} />
-                      
-                      {!isCollapsed && (
-                        <>
-                          <span className={`
-                            text-sm font-medium flex-1
-                            ${isActive ? 'text-fire' : 'group-hover:text-fire'}
-                          `}>
-                            {item.label}
-                          </span>
-                          
-                          {item.badge && (
-                            <span className={`
-                              px-2 py-0.5 text-xs font-semibold rounded-full border
-                              ${isActive 
-                                ? 'bg-fire/30 text-fire border-fire/50' 
-                                : 'bg-fire/20 text-fire border-fire/30'
-                              }
-                            `}>
-                              {item.badge}
-                            </span>
-                          )}
-                        </>
-                      )}
-
-                      {isCollapsed && item.badge && (
-                        <span className="absolute -top-1 -right-1 w-2 h-2 bg-fire rounded-full animate-pulse" />
-                      )}
-                    </motion.a>
+                    {isExternalLink ? (
+                      <motion.a
+                        href={item.href}
+                        className={className}
+                        title={isCollapsed ? item.label : undefined}
+                        aria-current={isActive ? 'page' : undefined}
+                        whileHover={{
+                          x: isActive ? 0 : 4,
+                          scale: isActive ? 1 : 1.02,
+                          boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
+                        }}
+                        transition={hoverSpringConfig}
+                      >
+                        {content}
+                      </motion.a>
+                    ) : (
+                      <motion.div
+                        whileHover={{
+                          x: isActive ? 0 : 4,
+                          scale: isActive ? 1 : 1.02,
+                          boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
+                        }}
+                        transition={hoverSpringConfig}
+                      >
+                        <Link
+                          to={item.href}
+                          className={className}
+                          title={isCollapsed ? item.label : undefined}
+                          aria-current={isActive ? 'page' : undefined}
+                          onClick={onClose}
+                        >
+                          {content}
+                        </Link>
+                      </motion.div>
+                    )}
                   </li>
                 );
               })}

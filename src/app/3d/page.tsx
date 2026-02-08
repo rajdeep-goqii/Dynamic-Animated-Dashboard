@@ -16,8 +16,8 @@ import {
   type GlobeDataPoint,
   type GraphNode,
   type GraphLink
-} from '../components/three';
-import { ParallaxSection } from '../components/animations/ParallaxSection';
+} from '../../components/three';
+import { ParallaxSection } from '../../components/animations/ParallaxSection';
 
 const container = {
   hidden: { opacity: 0 },
@@ -124,7 +124,7 @@ const graphLinks: GraphLink[] = [
   { source: '6', target: '7', value: 3 },
 ];
 
-export default function ThreeDemoPage() {
+export default function ThreeDPage() {
   const [activeViz, setActiveViz] = useState<VisualizationType>('bars');
 
   return (
