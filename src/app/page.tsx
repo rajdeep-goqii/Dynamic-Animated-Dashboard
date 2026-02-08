@@ -23,6 +23,7 @@ import {
 import { generateTimeSeriesData, generateCategoryData, generateMultiSeriesData } from '../lib/mockData';
 import { format } from 'date-fns';
 import { MetricsGrid, ChartsGrid } from '../components/layout';
+import { ParallaxSection } from '../components/animations/ParallaxSection';
 
 const container = {
   hidden: { opacity: 0 },
@@ -248,188 +249,194 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-shadow-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <motion.section
-          initial="hidden"
-          animate="show"
-          variants={fadeInUp}
-          className="mb-16 text-center"
-        >
-          <motion.h1
-            className="text-5xl md:text-6xl lg:text-7xl font-bold gradient-text mb-6"
-            animate={float}
+        <ParallaxSection speed={30}>
+          <motion.section
+            initial="hidden"
+            animate="show"
+            variants={fadeInUp}
+            className="mb-16 text-center"
           >
-            Dashboard Overview
-          </motion.h1>
-          <motion.p
-            className="text-xl text-white/60 max-w-2xl mx-auto"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
+            <motion.h1
+              className="text-5xl md:text-6xl lg:text-7xl font-bold gradient-text mb-6"
+              animate={float}
+            >
+              Dashboard Overview
+            </motion.h1>
+            <motion.p
+              className="text-xl text-white/60 max-w-2xl mx-auto"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3 }}
+            >
+              Real-time analytics and insights for your business performance
+            </motion.p>
+          </motion.section>
+        </ParallaxSection>
+
+        <ParallaxSection speed={50}>
+          <motion.section
+            variants={container}
+            initial="hidden"
+            animate="show"
+            className="mb-12"
           >
-            Real-time analytics and insights for your business performance
-          </motion.p>
-        </motion.section>
+            <MetricsGrid>
+              {metrics.map((metric, index) => (
+                <MetricCard
+                  key={metric.label}
+                  {...metric}
+                  delay={index * 100}
+                />
+              ))}
+            </MetricsGrid>
+          </motion.section>
+        </ParallaxSection>
 
-        <motion.section
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="mb-12"
-        >
-          <MetricsGrid>
-            {metrics.map((metric, index) => (
-              <MetricCard
-                key={metric.label}
-                {...metric}
-                delay={index * 100}
-              />
-            ))}
-          </MetricsGrid>
-        </motion.section>
+        <ParallaxSection speed={80}>
+          <motion.section
+            variants={container}
+            initial="hidden"
+            animate="show"
+            className="mb-6"
+          >
+            <ChartsGrid>
+              <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <span className="w-1 h-6 bg-fire rounded-full" />
+                  Revenue Trends
+                </h2>
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={revenueData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                    <XAxis
+                      dataKey="name"
+                      stroke="rgba(255,255,255,0.5)"
+                      style={{ fontSize: '12px' }}
+                    />
+                    <YAxis
+                      stroke="rgba(255,255,255,0.5)"
+                      style={{ fontSize: '12px' }}
+                      tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend
+                      wrapperStyle={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)' }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="Revenue"
+                      stroke="#FF6B35"
+                      strokeWidth={3}
+                      dot={{ fill: '#FF6B35', r: 4 }}
+                      activeDot={{ r: 6 }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="Target"
+                      stroke="#EF4444"
+                      strokeWidth={2}
+                      strokeDasharray="5 5"
+                      dot={{ fill: '#EF4444', r: 3 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </motion.div>
 
-        <motion.section
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="mb-6"
-        >
-          <ChartsGrid>
-            <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
-              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <span className="w-1 h-6 bg-fire rounded-full" />
-                Revenue Trends
-              </h2>
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis
-                    dataKey="name"
-                    stroke="rgba(255,255,255,0.5)"
-                    style={{ fontSize: '12px' }}
-                  />
-                  <YAxis
-                    stroke="rgba(255,255,255,0.5)"
-                    style={{ fontSize: '12px' }}
-                    tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend
-                    wrapperStyle={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)' }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="Revenue"
-                    stroke="#FF6B35"
-                    strokeWidth={3}
-                    dot={{ fill: '#FF6B35', r: 4 }}
-                    activeDot={{ r: 6 }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="Target"
-                    stroke="#EF4444"
-                    strokeWidth={2}
-                    strokeDasharray="5 5"
-                    dot={{ fill: '#EF4444', r: 3 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </motion.div>
+              <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <span className="w-1 h-6 bg-fire rounded-full" />
+                  Revenue by Category
+                </h2>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={categoryData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                    <XAxis
+                      dataKey="name"
+                      stroke="rgba(255,255,255,0.5)"
+                      style={{ fontSize: '12px' }}
+                    />
+                    <YAxis
+                      stroke="rgba(255,255,255,0.5)"
+                      style={{ fontSize: '12px' }}
+                      tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar dataKey="value" fill="#FF6B35" radius={[8, 8, 0, 0]} name="Revenue" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </motion.div>
 
-            <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
-              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <span className="w-1 h-6 bg-fire rounded-full" />
-                Revenue by Category
-              </h2>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={categoryData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis
-                    dataKey="name"
-                    stroke="rgba(255,255,255,0.5)"
-                    style={{ fontSize: '12px' }}
-                  />
-                  <YAxis
-                    stroke="rgba(255,255,255,0.5)"
-                    style={{ fontSize: '12px' }}
-                    tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="value" fill="#FF6B35" radius={[8, 8, 0, 0]} name="Revenue" />
-                </BarChart>
-              </ResponsiveContainer>
-            </motion.div>
+              <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <span className="w-1 h-6 bg-fire rounded-full" />
+                  Daily Performance
+                </h2>
+                <ResponsiveContainer width="100%" height={300}>
+                  <AreaChart data={areaData}>
+                    <defs>
+                      <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#FF6B35" stopOpacity={0.8} />
+                        <stop offset="95%" stopColor="#FF6B35" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                    <XAxis
+                      dataKey="name"
+                      stroke="rgba(255,255,255,0.5)"
+                      style={{ fontSize: '12px' }}
+                      interval="preserveStartEnd"
+                      minTickGap={30}
+                    />
+                    <YAxis
+                      stroke="rgba(255,255,255,0.5)"
+                      style={{ fontSize: '12px' }}
+                      tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Area
+                      type="monotone"
+                      dataKey="value"
+                      stroke="#FF6B35"
+                      strokeWidth={2}
+                      fillOpacity={1}
+                      fill="url(#colorValue)"
+                      name="Revenue"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </motion.div>
 
-            <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
-              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <span className="w-1 h-6 bg-fire rounded-full" />
-                Daily Performance
-              </h2>
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={areaData}>
-                  <defs>
-                    <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#FF6B35" stopOpacity={0.8} />
-                      <stop offset="95%" stopColor="#FF6B35" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis
-                    dataKey="name"
-                    stroke="rgba(255,255,255,0.5)"
-                    style={{ fontSize: '12px' }}
-                    interval="preserveStartEnd"
-                    minTickGap={30}
-                  />
-                  <YAxis
-                    stroke="rgba(255,255,255,0.5)"
-                    style={{ fontSize: '12px' }}
-                    tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Area
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#FF6B35"
-                    strokeWidth={2}
-                    fillOpacity={1}
-                    fill="url(#colorValue)"
-                    name="Revenue"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </motion.div>
-
-            <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
-              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <span className="w-1 h-6 bg-fire rounded-full" />
-                Traffic Sources
-              </h2>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={donutData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={100}
-                    paddingAngle={2}
-                    dataKey="value"
-                  >
-                    {donutData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend
-                    wrapperStyle={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)' }}
-                    iconType="circle"
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </motion.div>
-          </ChartsGrid>
-        </motion.section>
+              <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <span className="w-1 h-6 bg-fire rounded-full" />
+                  Traffic Sources
+                </h2>
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={donutData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      paddingAngle={2}
+                      dataKey="value"
+                    >
+                      {donutData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend
+                      wrapperStyle={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)' }}
+                      iconType="circle"
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </motion.div>
+            </ChartsGrid>
+          </motion.section>
+        </ParallaxSection>
       </div>
     </div>
   );
