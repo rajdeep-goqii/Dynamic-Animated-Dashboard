@@ -45,3 +45,9 @@ next-env.d.ts
 # Misc
 .cache/
 .temp/
+
+# OS
+Thumbs.db
+
+# Package Lock
+package-lock.json
