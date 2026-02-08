@@ -1,14 +1,19 @@
-import { forwardRef, HTMLAttributes } from 'react';
-import { motion, HTMLMotionProps } from 'framer-motion';
+import { forwardRef, HTMLAttributes, useRef, useState, MouseEvent } from 'react';
+import { motion, useAnimation, HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onAnimationStart' | 'onDragStart' | 'onDragEnd' | 'onDrag'> {
   hover?: boolean;
+  tilt?: boolean;
   padding?: 'none' | 'sm' | 'md' | 'lg';
 }
 
 const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ className, hover = false, padding = 'md', children, ...props }, ref) => {
+  ({ className, hover = false, tilt = false, padding = 'md', children, ...props }, ref) => {
+    const cardRef = useRef<HTMLDivElement>(null);
+    const controls = useAnimation();
+    const [isHovered, setIsHovered] = useState(false);
+
     const paddingStyles = {
       none: '',
       sm: 'p-3',
@@ -23,21 +28,95 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
       '[backdrop-filter:blur(16px)]',
       paddingStyles[padding],
       'data-custom-cursor-mount',
+      tilt && 'transform-gpu [transform-style:preserve-3d]',
       className
     );
 
-    if (hover) {
+    const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+      if (!tilt || !cardRef.current) return;
+
+      const card = cardRef.current;
+      const rect = card.getBoundingClientRect();
+      
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      
+      const rotateX = ((y - centerY) / centerY) * -15;
+      const rotateY = ((x - centerX) / centerX) * 15;
+
+      controls.start({
+        rotateX,
+        rotateY,
+        transition: { duration: 0.2, ease: 'easeOut' },
+      });
+    };
+
+    const handleMouseEnter = () => {
+      setIsHovered(true);
+      if (tilt) {
+        controls.start({
+          scale: 1.02,
+          transition: { duration: 0.3 },
+        });
+      }
+    };
+
+    const handleMouseLeave = () => {
+      setIsHovered(false);
+      controls.start({
+        rotateX: 0,
+        rotateY: 0,
+        scale: 1,
+        transition: { duration: 0.5, ease: 'easeOut' },
+      });
+    };
+
+    if (hover || tilt) {
       return (
         <motion.div
-          ref={ref}
+          ref={(node) => {
+            cardRef.current = node;
+            if (typeof ref === 'function') {
+              ref(node);
+            } else if (ref) {
+              ref.current = node;
+            }
+          }}
           className={baseStyles}
           data-custom-cursor-mount
-          whileHover={{
-            boxShadow: '0 0 30px rgba(255, 107, 53, 0.6), 0 0 60px rgba(255, 107, 53, 0.3)',
+          animate={controls}
+          onMouseMove={handleMouseMove}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          whileHover={
+            hover && !tilt
+              ? {
+                  boxShadow: '0 0 30px rgba(255, 107, 53, 0.6), 0 0 60px rgba(255, 107, 53, 0.3)',
+                }
+              : undefined
+          }
+          style={{
+            ...(tilt && {
+              perspective: '1000px',
+            }),
           }}
           transition={{ duration: 0.3 }}
           {...(props as HTMLMotionProps<'div'>)}
         >
+          {tilt && isHovered && (
+            <motion.div
+              className="pointer-events-none absolute inset-0 rounded-lg"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              style={{
+                background: 'radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 107, 53, 0.15), transparent 50%)',
+              }}
+            />
+          )}
           {children}
         </motion.div>
       );

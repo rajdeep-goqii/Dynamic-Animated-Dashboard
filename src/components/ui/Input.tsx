@@ -1,15 +1,20 @@
-import { forwardRef, InputHTMLAttributes, ReactNode } from 'react';
+import { forwardRef, InputHTMLAttributes, ReactNode, MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
+import { useRipple } from '@/hooks/useRipple';
+import { RippleEffect } from '../animations/RippleEffect';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: boolean;
   success?: boolean;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
+  enableRipple?: boolean;
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, error, success, leftIcon, rightIcon, ...props }, ref) => {
+  ({ className, error, success, leftIcon, rightIcon, enableRipple = false, ...props }, ref) => {
+    const { ripples, createRipple } = useRipple();
+
     const baseStyles = 'w-full bg-shadow border rounded-lg px-4 py-2 text-white placeholder:text-gray-500 focus:outline-none transition-all duration-300 data-custom-cursor-mount';
 
     const stateStyles = error
@@ -26,10 +31,17 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       ? 'pr-10'
       : '';
 
+    const handleClick = (e: MouseEvent<HTMLDivElement>) => {
+      if (enableRipple) {
+        createRipple(e, e.currentTarget);
+      }
+    };
+
     return (
-      <div className="relative">
+      <div className="relative" onClick={handleClick}>
+        {enableRipple && <RippleEffect ripples={ripples} color="bg-fire/10" />}
         {leftIcon && (
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
             {leftIcon}
           </div>
         )}
@@ -40,7 +52,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {rightIcon && (
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
             {rightIcon}
           </div>
         )}

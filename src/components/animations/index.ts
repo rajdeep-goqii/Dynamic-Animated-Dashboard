@@ -11,3 +11,8 @@ export { ParallaxSection } from './ParallaxSection';
 export type { ParallaxSectionProps } from './ParallaxSection';
 
 export { default as MouseFollower } from './MouseFollower';
+
+export { RippleEffect } from './RippleEffect';
+
+export { default as MagneticButton } from './MagneticButton';
+export type { MagneticButtonProps } from './MagneticButton';
