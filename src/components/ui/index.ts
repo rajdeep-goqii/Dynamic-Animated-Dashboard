@@ -8,6 +8,7 @@ export { default as Skeleton } from './Skeleton';
 export { SkeletonMetricCard, SkeletonChart, SkeletonTable } from './SkeletonVariants';
 export { default as Toast } from './Toast';
 export { default as ToastContainer } from './ToastContainer';
+export { default as Toggle } from './Toggle';
 
 export type { ButtonProps } from './Button';
 export type { CardProps } from './Card';
@@ -18,3 +19,4 @@ export type { InteractiveCardProps } from './InteractiveCard';
 export type { SkeletonProps } from './Skeleton';
 export type { SkeletonMetricCardProps, SkeletonChartProps, SkeletonTableProps } from './SkeletonVariants';
 export type { ToastProps, ToastType } from './Toast';
+export type { ToggleProps } from './Toggle';
