@@ -10,7 +10,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
 import { ChartContainer } from './ChartContainer';
 import { CustomTooltip } from './CustomTooltip';
@@ -19,8 +19,8 @@ import {
   generatePredictions,
   combineHistoricalAndPredictions,
   PredictionConfig,
-  PredictionPoint,
 } from '../../lib/ai';
+import Button from '../ui/Button';
 
 interface PredictiveChartProps {
   data: Array<{ timestamp: string | number | Date; value: number }>;
@@ -59,39 +59,23 @@ export function PredictiveChart({
 }: PredictiveChartProps) {
   const [showPredictions, setShowPredictions] = useState(true);
 
-  const { historicalData, allData } = useMemo(() => {
+  const chartData = useMemo(() => {
     if (!data || data.length === 0) {
-      return { historicalData: [], allData: [] };
+      return [];
     }
 
     const predictions = generatePredictions(data, predictionConfig);
     const combined = combineHistoricalAndPredictions(data, predictions);
 
-    const historical = combined.filter(point => !point.predicted);
-
-    return {
-      historicalData: historical,
-      allData: combined,
-    };
-  }, [data, predictionConfig]);
-
-  const chartData = useMemo(() => {
-    if (showPredictions) {
-      return allData.map(point => ({
-        timestamp: point.timestamp,
-        value: point.value,
-        predicted: point.predicted,
-        upperBound: point.upperBound,
-        lowerBound: point.lowerBound,
-        confidence: point.confidence,
-      }));
-    }
-    return historicalData.map(point => ({
+    return combined.map(point => ({
       timestamp: point.timestamp,
-      value: point.value,
-      predicted: false,
+      value: point.predicted ? null : point.value,
+      predicted: point.predicted ? point.value : null,
+      upperBound: point.predicted ? point.upperBound : null,
+      lowerBound: point.predicted ? point.lowerBound : null,
+      confidence: point.confidence,
     }));
-  }, [showPredictions, allData, historicalData]);
+  }, [data, predictionConfig]);
 
   const formatXAxis = (value: string | number): string => {
     if (xAxisFormatter) {
@@ -115,7 +99,10 @@ export function PredictiveChart({
       return [value.toFixed(2), name === 'upperBound' ? 'Upper' : 'Lower'];
     }
     if (name === 'value') {
-      return [value.toFixed(2), ''];
+      return [value.toFixed(2), 'Historical'];
+    }
+    if (name === 'predicted') {
+      return [value.toFixed(2), 'Predicted'];
     }
     return [value.toFixed(2), name];
   };
@@ -131,17 +118,11 @@ export function PredictiveChart({
     >
       <div className="space-y-4">
         <div className="flex items-center justify-end">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <Button
             onClick={() => setShowPredictions(!showPredictions)}
-            className={cn(
-              'flex items-center gap-2 px-4 py-2 rounded-lg transition-all',
-              'glass-card border border-white/10 hover:border-fire/50',
-              'text-sm font-medium',
-              showPredictions ? 'text-fire' : 'text-gray-400'
-            )}
-            data-custom-cursor-mount
+            variant="ghost"
+            size="sm"
+            className="gap-2"
           >
             {showPredictions ? (
               <>
@@ -154,129 +135,126 @@ export function PredictiveChart({
                 <span>Show Predictions</span>
               </>
             )}
-          </motion.button>
+          </Button>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={showPredictions ? 'with-predictions' : 'without-predictions'}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className="w-full"
-          >
-            <ResponsiveContainer width="100%" height={height - 100}>
-              <LineChart
-                data={chartData}
-                margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-              >
-                <defs>
-                  <linearGradient
-                    id="confidenceGradient"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop offset="5%" stopColor={COLORS.confidence} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={COLORS.confidence} stopOpacity={0.05} />
-                  </linearGradient>
-                </defs>
+        <div className="w-full">
+          <ResponsiveContainer width="100%" height={height - 100}>
+            <LineChart
+              data={chartData}
+              margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+            >
+              <defs>
+                <linearGradient
+                  id="confidenceGradient"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="5%" stopColor={COLORS.confidence} stopOpacity={0.3} />
+                  <stop offset="95%" stopColor={COLORS.confidence} stopOpacity={0.05} />
+                </linearGradient>
+              </defs>
 
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="rgba(255, 255, 255, 0.05)"
-                  vertical={false}
-                  horizontal={true}
-                />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgba(255, 255, 255, 0.05)"
+                vertical={false}
+                horizontal={true}
+              />
 
-                <XAxis
-                  dataKey="timestamp"
-                  stroke="rgba(255, 255, 255, 0.2)"
-                  tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
-                  tickFormatter={formatXAxis}
-                  tickLine={false}
-                  axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
-                />
+              <XAxis
+                dataKey="timestamp"
+                stroke="rgba(255, 255, 255, 0.2)"
+                tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
+                tickFormatter={formatXAxis}
+                tickLine={false}
+                axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
+              />
 
-                <YAxis
-                  stroke="rgba(255, 255, 255, 0.2)"
-                  tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
-                  tickFormatter={formatYAxis}
-                  tickLine={false}
-                  axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
-                />
+              <YAxis
+                stroke="rgba(255, 255, 255, 0.2)"
+                tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
+                tickFormatter={formatYAxis}
+                tickLine={false}
+                axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
+              />
 
-                <Tooltip
-                  content={<CustomTooltip formatter={tooltipFormatter} />}
-                  cursor={{ stroke: 'rgba(255, 107, 53, 0.2)', strokeWidth: 1 }}
-                />
+              <Tooltip
+                content={<CustomTooltip formatter={tooltipFormatter} />}
+                cursor={{ stroke: 'rgba(255, 107, 53, 0.2)', strokeWidth: 1 }}
+              />
 
-                <Legend
-                  wrapperStyle={{ color: 'rgba(255, 255, 255, 0.7)' }}
-                  iconType="line"
-                />
+              <Legend
+                wrapperStyle={{ color: 'rgba(255, 255, 255, 0.7)' }}
+                iconType="line"
+              />
 
+              <AnimatePresence>
                 {showPredictions && (
                   <Area
                     type={smooth ? 'monotone' : 'linear'}
                     dataKey="upperBound"
                     stroke="none"
                     fill="url(#confidenceGradient)"
-                    fillOpacity={0.5}
+                    fillOpacity={1}
                     isAnimationActive={true}
                     animationDuration={500}
                     name="Confidence"
+                    connectNulls={false}
                   />
                 )}
+              </AnimatePresence>
 
+              <AnimatePresence>
                 {showPredictions && (
                   <Area
                     type={smooth ? 'monotone' : 'linear'}
                     dataKey="lowerBound"
                     stroke="none"
-                    fill="url(#confidenceGradient)"
-                    fillOpacity={0.5}
+                    fill="#000000"
+                    fillOpacity={1}
                     isAnimationActive={true}
                     animationDuration={500}
+                    connectNulls={false}
                   />
                 )}
+              </AnimatePresence>
 
-                <Line
-                  type={smooth ? 'monotone' : 'linear'}
-                  dataKey="value"
-                  stroke={COLORS.historical}
-                  strokeWidth={2}
-                  dot={
-                    showDots
-                      ? {
-                          fill: COLORS.historical,
-                          r: 4,
-                          strokeWidth: 2,
-                          stroke: '#000',
-                        }
-                      : false
-                  }
-                  activeDot={{
-                    r: 6,
-                    fill: COLORS.historical,
-                    stroke: '#000',
-                    strokeWidth: 2,
-                  }}
-                  isAnimationActive={true}
-                  animationDuration={1000}
-                  animationEasing="ease-in-out"
-                  name="Historical"
-                  connectNulls={false}
-                />
+              <Line
+                type={smooth ? 'monotone' : 'linear'}
+                dataKey="value"
+                stroke={COLORS.historical}
+                strokeWidth={2}
+                dot={
+                  showDots
+                    ? {
+                        fill: COLORS.historical,
+                        r: 4,
+                        strokeWidth: 2,
+                        stroke: '#000',
+                      }
+                    : false
+                }
+                activeDot={{
+                  r: 6,
+                  fill: COLORS.historical,
+                  stroke: '#000',
+                  strokeWidth: 2,
+                }}
+                isAnimationActive={true}
+                animationDuration={1000}
+                animationEasing="ease-in-out"
+                name="Historical"
+                connectNulls={false}
+              />
 
+              <AnimatePresence>
                 {showPredictions && (
                   <Line
                     type={smooth ? 'monotone' : 'linear'}
-                    dataKey={(entry: PredictionPoint) => 
-                      entry.predicted ? entry.value : null
-                    }
+                    dataKey="predicted"
                     stroke={COLORS.predicted}
                     strokeWidth={2}
                     strokeDasharray="5 5"
@@ -300,13 +278,13 @@ export function PredictiveChart({
                     animationDuration={1000}
                     animationEasing="ease-in-out"
                     name="Predicted"
-                    connectNulls={true}
+                    connectNulls={false}
                   />
                 )}
-              </LineChart>
-            </ResponsiveContainer>
-          </motion.div>
-        </AnimatePresence>
+              </AnimatePresence>
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </ChartContainer>
   );
