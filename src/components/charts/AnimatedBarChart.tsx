@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   BarChart,
   Bar,
@@ -35,11 +36,12 @@ export function AnimatedBarChart({
 }: BarChartProps) {
   const chartConfig = useMemo(
     () => ({
-      animationDuration: config?.animation?.timing.duration || 1200,
+      animationDuration: config?.animation?.timing.duration || 1500,
       animationBegin: config?.animation?.timing.delay || 0,
       height: config?.dimensions?.height || 400,
       margin: config?.dimensions?.margin || { top: 20, right: 30, left: 20, bottom: 5 },
-      staggerDelay: config?.animation?.stagger || 50,
+      staggerDelay: config?.animation?.stagger || 80,
+      barGrowDelay: 200,
     }),
     [config]
   );
@@ -85,90 +87,104 @@ export function AnimatedBarChart({
       title={config?.dimensions?.height ? undefined : 'Bar Chart'}
       height={chartConfig.height}
     >
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart
-          data={data}
-          margin={chartConfig.margin}
-          barGap={barGap}
-          barCategoryGap={barCategoryGap}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={JSON.stringify(data)}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+          style={{ width: '100%', height: '100%' }}
         >
-          <defs>
-            {colors.map((color, index) => (
-              <linearGradient
-                key={`barGradient-${index}`}
-                id={`barGradient-${index}`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor={color} stopOpacity={0.9} />
-                <stop offset="100%" stopColor={color} stopOpacity={0.6} />
-              </linearGradient>
-            ))}
-          </defs>
-
-          <CartesianGrid
-            strokeDasharray="3 3"
-            stroke="rgba(255, 255, 255, 0.05)"
-            vertical={config?.grid?.vertical ?? false}
-            horizontal={config?.grid?.horizontal ?? true}
-          />
-
-          <XAxis
-            dataKey="name"
-            stroke="rgba(255, 255, 255, 0.2)"
-            tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
-            tickFormatter={formatXAxis}
-            tickLine={false}
-            axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
-          />
-
-          <YAxis
-            stroke="rgba(255, 255, 255, 0.2)"
-            tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
-            tickFormatter={formatYAxis}
-            tickLine={false}
-            axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
-            domain={config?.yAxis?.domain}
-          />
-
-          <Tooltip
-            content={<CustomTooltip />}
-            cursor={{ fill: 'rgba(255, 107, 53, 0.1)' }}
-          />
-
-          {config?.legend?.show !== false && dataKeys.length > 1 && (
-            <Legend
-              wrapperStyle={{ color: 'rgba(255, 255, 255, 0.7)' }}
-              iconType="rect"
-            />
-          )}
-
-          {dataKeys.map((key, keyIndex) => (
-            <Bar
-              key={key}
-              dataKey={key}
-              fill={`url(#barGradient-${keyIndex})`}
-              radius={[8, 8, 0, 0]}
-              maxBarSize={barSize || 50}
-              animationDuration={chartConfig.animationDuration}
-              animationBegin={chartConfig.animationBegin + keyIndex * chartConfig.staggerDelay}
-              animationEasing="ease-out"
-              stackId={stacked ? 'stack' : undefined}
-              name={key}
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={data}
+              margin={chartConfig.margin}
+              barGap={barGap}
+              barCategoryGap={barCategoryGap}
             >
-              {data.map((_, index) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={`url(#barGradient-${keyIndex})`}
-                  className="transition-opacity hover:opacity-80"
+              <defs>
+                {colors.map((color, index) => (
+                  <linearGradient
+                    key={`barGradient-${index}`}
+                    id={`barGradient-${index}`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="0%" stopColor={color} stopOpacity={0.9} />
+                    <stop offset="100%" stopColor={color} stopOpacity={0.6} />
+                  </linearGradient>
+                ))}
+              </defs>
+
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgba(255, 255, 255, 0.05)"
+                vertical={config?.grid?.vertical ?? false}
+                horizontal={config?.grid?.horizontal ?? true}
+              />
+
+              <XAxis
+                dataKey="name"
+                stroke="rgba(255, 255, 255, 0.2)"
+                tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
+                tickFormatter={formatXAxis}
+                tickLine={false}
+                axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
+              />
+
+              <YAxis
+                stroke="rgba(255, 255, 255, 0.2)"
+                tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
+                tickFormatter={formatYAxis}
+                tickLine={false}
+                axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
+                domain={config?.yAxis?.domain}
+              />
+
+              <Tooltip
+                content={<CustomTooltip />}
+                cursor={{ fill: 'rgba(255, 107, 53, 0.1)' }}
+                animationDuration={300}
+                animationEasing="ease-out"
+              />
+
+              {config?.legend?.show !== false && dataKeys.length > 1 && (
+                <Legend
+                  wrapperStyle={{ color: 'rgba(255, 255, 255, 0.7)' }}
+                  iconType="rect"
                 />
+              )}
+
+              {dataKeys.map((key, keyIndex) => (
+                <Bar
+                  key={key}
+                  dataKey={key}
+                  fill={`url(#barGradient-${keyIndex})`}
+                  radius={[8, 8, 0, 0]}
+                  maxBarSize={barSize || 50}
+                  isAnimationActive={true}
+                  animationDuration={chartConfig.animationDuration}
+                  animationBegin={chartConfig.barGrowDelay + (keyIndex * chartConfig.staggerDelay)}
+                  animationEasing="ease-out"
+                  stackId={stacked ? 'stack' : undefined}
+                  name={key}
+                >
+                  {data.map((_, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={`url(#barGradient-${keyIndex})`}
+                      className="transition-opacity hover:opacity-80"
+                    />
+                  ))}
+                </Bar>
               ))}
-            </Bar>
-          ))}
-        </BarChart>
-      </ResponsiveContainer>
+            </BarChart>
+          </ResponsiveContainer>
+        </motion.div>
+      </AnimatePresence>
     </ChartContainer>
   );
 }

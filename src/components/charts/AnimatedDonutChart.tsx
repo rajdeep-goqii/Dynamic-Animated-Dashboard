@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { ChartContainer } from './ChartContainer';
 import { CustomTooltip } from './CustomTooltip';
@@ -68,7 +69,7 @@ export function AnimatedDonutChart({
 }: PieChartProps) {
   const chartConfig = useMemo(
     () => ({
-      animationDuration: config?.animation?.timing.duration || 1500,
+      animationDuration: config?.animation?.timing.duration || 1800,
       animationBegin: config?.animation?.timing.delay || 0,
       height: config?.dimensions?.height || 400,
     }),
@@ -102,80 +103,94 @@ export function AnimatedDonutChart({
       title={config?.dimensions?.height ? undefined : 'Donut Chart'}
       height={chartConfig.height}
     >
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <defs>
-            {colors.map((color, index) => (
-              <linearGradient
-                key={`donutGradient-${index}`}
-                id={`donutGradient-${index}`}
-                x1="0"
-                y1="0"
-                x2="1"
-                y2="1"
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={JSON.stringify(data)}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+          style={{ width: '100%', height: '100%' }}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <defs>
+                {colors.map((color, index) => (
+                  <linearGradient
+                    key={`donutGradient-${index}`}
+                    id={`donutGradient-${index}`}
+                    x1="0"
+                    y1="0"
+                    x2="1"
+                    y2="1"
+                  >
+                    <stop offset="0%" stopColor={color} stopOpacity={1} />
+                    <stop offset="100%" stopColor={color} stopOpacity={0.7} />
+                  </linearGradient>
+                ))}
+              </defs>
+
+              <Pie
+                data={chartData}
+                cx="50%"
+                cy="50%"
+                innerRadius={innerRadius}
+                outerRadius={outerRadius}
+                startAngle={startAngle}
+                endAngle={endAngle}
+                paddingAngle={2}
+                dataKey="value"
+                label={showLabels && showPercentage ? renderCustomLabel : false}
+                labelLine={false}
+                isAnimationActive={true}
+                animationBegin={chartConfig.animationBegin}
+                animationDuration={chartConfig.animationDuration}
+                animationEasing="ease-out"
               >
-                <stop offset="0%" stopColor={color} stopOpacity={1} />
-                <stop offset="100%" stopColor={color} stopOpacity={0.7} />
-              </linearGradient>
-            ))}
-          </defs>
+                {chartData.map((_, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={`url(#donutGradient-${index % colors.length})`}
+                    stroke="rgba(0, 0, 0, 0.5)"
+                    strokeWidth={2}
+                    className="transition-opacity hover:opacity-80"
+                  />
+                ))}
+              </Pie>
 
-          <Pie
-            data={chartData}
-            cx="50%"
-            cy="50%"
-            innerRadius={innerRadius}
-            outerRadius={outerRadius}
-            startAngle={startAngle}
-            endAngle={endAngle}
-            paddingAngle={2}
-            dataKey="value"
-            label={showLabels && showPercentage ? renderCustomLabel : false}
-            labelLine={false}
-            animationBegin={chartConfig.animationBegin}
-            animationDuration={chartConfig.animationDuration}
-            animationEasing="ease-out"
-          >
-            {chartData.map((_, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={`url(#donutGradient-${index % colors.length})`}
-                stroke="rgba(0, 0, 0, 0.5)"
-                strokeWidth={2}
-                className="transition-opacity hover:opacity-80"
-              />
-            ))}
-          </Pie>
-
-          <Tooltip
-            content={
-              <CustomTooltip
-                formatter={(value, name) => {
-                  const percentage = ((value / total) * 100).toFixed(1);
-                  return [`${value} (${percentage}%)`, name];
-                }}
-              />
-            }
-          />
-
-          {config?.legend?.show !== false && (
-            <Legend
-              verticalAlign="bottom"
-              height={36}
-              wrapperStyle={{ color: 'rgba(255, 255, 255, 0.7)' }}
-              iconType="circle"
-              formatter={(value) => {
-                const item = chartData.find((d) => d.name === value);
-                if (item) {
-                  const percentage = ((item.value / total) * 100).toFixed(1);
-                  return `${value} (${percentage}%)`;
+              <Tooltip
+                content={
+                  <CustomTooltip
+                    formatter={(value, name) => {
+                      const percentage = ((value / total) * 100).toFixed(1);
+                      return [`${value} (${percentage}%)`, name];
+                    }}
+                  />
                 }
-                return value;
-              }}
-            />
-          )}
-        </PieChart>
-      </ResponsiveContainer>
+                animationDuration={300}
+                animationEasing="ease-out"
+              />
+
+              {config?.legend?.show !== false && (
+                <Legend
+                  verticalAlign="bottom"
+                  height={36}
+                  wrapperStyle={{ color: 'rgba(255, 255, 255, 0.7)' }}
+                  iconType="circle"
+                  formatter={(value) => {
+                    const item = chartData.find((d) => d.name === value);
+                    if (item) {
+                      const percentage = ((item.value / total) * 100).toFixed(1);
+                      return `${value} (${percentage}%)`;
+                    }
+                    return value;
+                  }}
+                />
+              )}
+            </PieChart>
+          </ResponsiveContainer>
+        </motion.div>
+      </AnimatePresence>
     </ChartContainer>
   );
 }
