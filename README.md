@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Dynamic Animated Dashboard
+
+A modern Next.js 14+ application with TypeScript, Tailwind CSS v4, and various animation and visualization libraries.
+
+## Tech Stack
+
+- **Next.js 15** - React framework with App Router
+- **TypeScript 5** - Strict type checking enabled
+- **Tailwind CSS v4** - Utility-first CSS framework
+- **Framer Motion** - Animation library
+- **Zustand** - State management
+- **Recharts** - Chart library
+- **Three.js & React Three Fiber** - 3D graphics
+- **React Three Drei** - Three.js helpers
+- **Lucide React** - Icon library
+- **date-fns** - Date utility library
 
 ## Getting Started
 
-First, run the development server:
+### Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
+### Build
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```bash
+npm run build
+```
 
-## Learn More
+### Production Server
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Linting
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+```bash
+npm run lint
+```
 
-## Deploy on Vercel
+## TypeScript Configuration
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The project uses strict TypeScript configuration with all strict type-checking options enabled:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- `strict: true`
+- `noImplicitAny: true`
+- `strictNullChecks: true`
+- `strictFunctionTypes: true`
+- `strictBindCallApply: true`
+- `strictPropertyInitialization: true`
+- `noImplicitThis: true`
+- `alwaysStrict: true`
+- `noUnusedLocals: true`
+- `noUnusedParameters: true`
+- `noImplicitReturns: true`
+- `noFallthroughCasesInSwitch: true`
+- `noUncheckedIndexedAccess: true`
+- `noImplicitOverride: true`
+- `noPropertyAccessFromIndexSignature: true`
+
+## Tailwind CSS v4
+
+The project uses Tailwind CSS v4 with the `@import "tailwindcss"` directive in `app/globals.css`.
+
+## Project Structure
+
+```
+├── app/
+│   ├── globals.css      # Global styles with Tailwind v4 import
+│   ├── layout.tsx       # Root layout
+│   └── page.tsx         # Home page
+├── lib/
+│   └── utils.ts         # Utility functions (cn helper)
+├── public/              # Static assets
+├── next.config.ts       # Next.js configuration
+├── tailwind.config.ts   # Tailwind CSS configuration
+├── tsconfig.json        # TypeScript configuration
+└── package.json         # Dependencies and scripts
+```
+
+## Installed Dependencies
+
+### Production Dependencies
+- `next` - React framework
+- `react` & `react-dom` - React library
+- `framer-motion` - Animation library
+- `zustand` - State management
+- `recharts` - Charting library
+- `three` - 3D graphics library
+- `@react-three/fiber` - React renderer for Three.js
+- `@react-three/drei` - Helper components for React Three Fiber
+- `lucide-react` - Icon library
+- `clsx` - Utility for constructing className strings
+- `tailwind-merge` - Merge Tailwind CSS classes
+- `date-fns` - Date utility library
+
+### Development Dependencies
+- `typescript` - TypeScript compiler
+- `@types/react` - React type definitions
+- `@types/react-dom` - React DOM type definitions
+- `@types/node` - Node.js type definitions
+- `@types/three` - Three.js type definitions
+- `tailwindcss` - Tailwind CSS framework
+- `postcss` - CSS processor
+- `autoprefixer` - PostCSS plugin
+- `eslint` - Linting utility
+- `eslint-config-next` - Next.js ESLint configuration
