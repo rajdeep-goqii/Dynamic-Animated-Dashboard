@@ -12,9 +12,12 @@ export interface AIInsight {
 interface UIState {
   isAIInsightsPanelOpen: boolean;
   aiInsights: AIInsight[];
+  particlesEnabled: boolean;
   openAIInsightsPanel: () => void;
   closeAIInsightsPanel: () => void;
   toggleAIInsightsPanel: () => void;
+  setParticlesEnabled: (enabled: boolean) => void;
+  toggleParticles: () => void;
 }
 
 const mockInsights: AIInsight[] = [
@@ -63,7 +66,10 @@ const mockInsights: AIInsight[] = [
 export const useUIStore = create<UIState>((set) => ({
   isAIInsightsPanelOpen: false,
   aiInsights: mockInsights,
+  particlesEnabled: true,
   openAIInsightsPanel: () => set({ isAIInsightsPanelOpen: true }),
   closeAIInsightsPanel: () => set({ isAIInsightsPanelOpen: false }),
   toggleAIInsightsPanel: () => set((state) => ({ isAIInsightsPanelOpen: !state.isAIInsightsPanelOpen })),
+  setParticlesEnabled: (enabled: boolean) => set({ particlesEnabled: enabled }),
+  toggleParticles: () => set((state) => ({ particlesEnabled: !state.particlesEnabled })),
 }));
