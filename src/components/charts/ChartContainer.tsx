@@ -1,6 +1,7 @@
 import { ReactNode, Component, ErrorInfo } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { SkeletonChart } from '../ui/SkeletonVariants';
 
 interface ChartContainerProps {
   children: ReactNode;
@@ -12,6 +13,7 @@ interface ChartContainerProps {
   width?: string | number;
   height?: string | number;
   aspectRatio?: number;
+  useSkeleton?: boolean;
 }
 
 interface ErrorBoundaryState {
@@ -54,6 +56,7 @@ export function ChartContainer({
   width = '100%',
   height = 400,
   aspectRatio,
+  useSkeleton = false,
 }: ChartContainerProps) {
   const containerStyle: React.CSSProperties = {
     width: typeof width === 'number' ? `${width}px` : width,
@@ -70,14 +73,29 @@ export function ChartContainer({
     </div>
   );
 
-  const renderLoading = () => (
-    <div className="flex items-center justify-center h-full min-h-[200px]">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2 className="w-8 h-8 text-fire animate-spin" />
-        <div className="text-sm text-gray-400">Loading chart...</div>
+  const renderLoading = () => {
+    if (useSkeleton) {
+      return (
+        <SkeletonChart 
+          className="!p-0" 
+          height={typeof height === 'number' ? height : 400}
+        />
+      );
+    }
+    
+    return (
+      <div className="flex items-center justify-center h-full min-h-[200px]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 text-fire animate-spin" />
+          <div className="text-sm text-gray-400">Loading chart...</div>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
+
+  if (loading && useSkeleton) {
+    return <SkeletonChart className={className} height={typeof height === 'number' ? height : 400} />;
+  }
 
   return (
     <div

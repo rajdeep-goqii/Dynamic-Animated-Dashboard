@@ -3,6 +3,7 @@ import { LucideIcon, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { formatNumber, formatAbbreviatedNumber } from '@/lib/utils';
+import { SkeletonMetricCard } from '../ui/SkeletonVariants';
 
 export interface MetricCardProps {
   label: string;
@@ -13,6 +14,7 @@ export interface MetricCardProps {
   className?: string;
   abbreviated?: boolean;
   decimals?: number;
+  loading?: boolean;
 }
 
 const cardVariants = {
@@ -39,6 +41,7 @@ export const MetricCard = ({
   className,
   abbreviated = false,
   decimals = 0,
+  loading = false,
 }: MetricCardProps) => {
   const motionValue = useMotionValue(0);
   const springValue = useSpring(motionValue, {
@@ -57,6 +60,10 @@ export const MetricCard = ({
   useEffect(() => {
     motionValue.set(value);
   }, [motionValue, value]);
+
+  if (loading) {
+    return <SkeletonMetricCard className={className} />;
+  }
 
   const getTrendColor = () => {
     switch (trend) {
