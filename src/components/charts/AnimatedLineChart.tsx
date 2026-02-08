@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   LineChart,
   Line,
@@ -8,193 +6,82 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend,
 } from 'recharts';
-import { ChartContainer } from './ChartContainer';
-import { CustomTooltip } from './CustomTooltip';
-import { LineChartProps } from '../../types/chart';
-import { cn } from '../../lib/utils';
+import { ChartDataPoint } from '../../types/dashboard';
 
-const CHART_COLORS = {
-  primary: '#FF6B35',
-  secondary: '#4A9EFF',
-  tertiary: '#A855F7',
-  quaternary: '#10B981',
-};
+interface AnimatedLineChartProps {
+  data: ChartDataPoint[];
+  height?: number;
+}
 
-export function AnimatedLineChart({
-  data,
-  config,
-  className,
-  loading = false,
-  error = null,
-  smooth = true,
-  showDots = true,
-  showArea = false,
-  multiLine = false,
-}: LineChartProps) {
-  const chartConfig = useMemo(
-    () => ({
-      animationDuration: config?.animation?.timing.duration || 2000,
-      animationEasing: 'ease-out' as const,
-      strokeWidth: 2,
-      dotRadius: 4,
-      height: config?.dimensions?.height || 400,
-      margin: config?.dimensions?.margin || { top: 5, right: 30, left: 20, bottom: 5 },
-      lineFadeInDelay: 200,
-    }),
-    [config]
-  );
+interface TooltipProps {
+  active?: boolean;
+  payload?: Array<{
+    value: number;
+    name: string;
+    color: string;
+  }>;
+  label?: string;
+}
 
-  const theme = config?.theme;
-  const colors = theme?.colors || [
-    CHART_COLORS.primary,
-    CHART_COLORS.secondary,
-    CHART_COLORS.tertiary,
-    CHART_COLORS.quaternary,
-  ];
-
-  const dataKeys = useMemo(() => {
-    if (!data || data.length === 0) return ['value'];
-    const firstItem = data[0];
-    return Object.keys(firstItem).filter(
-      (key) => key !== 'timestamp' && key !== 'name' && key !== 'predicted' && key !== 'confidence'
-    );
-  }, [data]);
-
-  const formatXAxis = (value: string | number): string => {
-    if (config?.xAxis?.tickFormat) {
-      return String(config.xAxis.tickFormat(value));
-    }
-    return String(value);
-  };
-
-  const formatYAxis = (value: number) => {
-    if (config?.yAxis?.tickFormat) {
-      return config.yAxis.tickFormat(value);
-    }
-    if (value >= 1000) {
-      return `${(value / 1000).toFixed(1)}k`;
-    }
-    return value.toString();
-  };
+const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
 
   return (
-    <ChartContainer
-      className={cn('min-h-[300px]', className)}
-      loading={loading}
-      error={error}
-      title={config?.dimensions?.height ? undefined : 'Line Chart'}
-      height={chartConfig.height}
-    >
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={JSON.stringify(data)}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          style={{ width: '100%', height: '100%' }}
-        >
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart
-              data={data}
-              margin={chartConfig.margin}
-            >
-              <defs>
-                {colors.map((color, index) => (
-                  <linearGradient
-                    key={`gradient-${index}`}
-                    id={`lineGradient-${index}`}
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop offset="5%" stopColor={color} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={color} stopOpacity={0} />
-                  </linearGradient>
-                ))}
-              </defs>
-              
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="rgba(255, 255, 255, 0.05)"
-                vertical={config?.grid?.vertical ?? false}
-                horizontal={config?.grid?.horizontal ?? true}
-              />
-              
-              <XAxis
-                dataKey="timestamp"
-                stroke="rgba(255, 255, 255, 0.2)"
-                tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
-                tickFormatter={formatXAxis}
-                tickLine={false}
-                axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
-              />
-              
-              <YAxis
-                stroke="rgba(255, 255, 255, 0.2)"
-                tick={{ fill: 'rgba(255, 255, 255, 0.5)', fontSize: 12 }}
-                tickFormatter={formatYAxis}
-                tickLine={false}
-                axisLine={{ stroke: 'rgba(255, 255, 255, 0.1)' }}
-                domain={config?.yAxis?.domain}
-              />
-              
-              <Tooltip
-                content={
-                  <CustomTooltip
-                    formatter={(value) => [value.toFixed(2), '']}
-                  />
-                }
-                cursor={{ stroke: 'rgba(255, 107, 53, 0.2)', strokeWidth: 1 }}
-                animationDuration={300}
-                animationEasing="ease-out"
-              />
-              
-              {config?.legend?.show !== false && multiLine && (
-                <Legend
-                  wrapperStyle={{ color: 'rgba(255, 255, 255, 0.7)' }}
-                  iconType="line"
-                />
-              )}
+    <div className="glass-card px-4 py-3 shadow-xl border border-white/20 backdrop-blur-md bg-[#1A1A1A]/90">
+      {label && (
+        <p className="text-sm font-medium text-[#FFD23F] mb-2">
+          {label}
+        </p>
+      )}
+      <div className="space-y-1">
+        {payload.map((entry, index: number) => (
+          <div key={`tooltip-${index}`} className="flex items-center gap-2">
+            <div
+              className="w-3 h-3 rounded-full"
+              style={{ backgroundColor: entry.color }}
+            />
+            <span className="text-xs text-[#FFD23F]">{entry.name}:</span>
+            <span className="text-sm font-semibold text-white ml-auto">
+              {entry.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
-              {dataKeys.map((key, index) => (
-                <Line
-                  key={key}
-                  type={smooth ? 'monotone' : 'linear'}
-                  dataKey={key}
-                  stroke={colors[index % colors.length]}
-                  strokeWidth={chartConfig.strokeWidth}
-                  dot={
-                    showDots
-                      ? {
-                          fill: colors[index % colors.length],
-                          r: chartConfig.dotRadius,
-                          strokeWidth: 2,
-                          stroke: '#000',
-                        }
-                      : false
-                  }
-                  activeDot={{
-                    r: 6,
-                    fill: colors[index % colors.length],
-                    stroke: '#000',
-                    strokeWidth: 2,
-                  }}
-                  isAnimationActive={true}
-                  animationDuration={chartConfig.animationDuration}
-                  animationBegin={chartConfig.lineFadeInDelay + (index * 300)}
-                  animationEasing={chartConfig.animationEasing}
-                  fill={showArea ? `url(#lineGradient-${index})` : 'none'}
-                  name={key}
-                />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </motion.div>
-      </AnimatePresence>
-    </ChartContainer>
+export function AnimatedLineChart({ data, height = 300 }: AnimatedLineChartProps) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <LineChart data={data}>
+        <CartesianGrid
+          strokeDasharray="3 3"
+          stroke="rgba(255, 107, 53, 0.1)"
+        />
+        <XAxis
+          dataKey="name"
+          tick={{ fill: '#FFD23F' }}
+          axisLine={{ stroke: 'rgba(255, 107, 53, 0.1)' }}
+        />
+        <YAxis
+          tick={{ fill: '#FFD23F' }}
+          axisLine={{ stroke: 'rgba(255, 107, 53, 0.1)' }}
+        />
+        <Tooltip content={<CustomTooltip />} />
+        <Line
+          type="monotone"
+          dataKey="value"
+          stroke="#FF6B35"
+          strokeWidth={2}
+          isAnimationActive={true}
+          animationDuration={1500}
+          animationBegin={0}
+        />
+      </LineChart>
+    </ResponsiveContainer>
   );
 }
