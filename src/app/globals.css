@@ -256,6 +256,10 @@
 
 /* Base Styles */
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-bg-darker text-text-primary antialiased;
     font-feature-settings: 'kern' 1, 'liga' 1;
