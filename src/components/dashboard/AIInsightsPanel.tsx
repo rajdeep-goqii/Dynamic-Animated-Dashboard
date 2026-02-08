@@ -26,10 +26,9 @@ const InsightCard = ({ insight, isActive }: { insight: AIInsight; isActive: bool
 };
 
 const InsightCardContent = ({ insight, isActive, Icon }: { insight: AIInsight; isActive: boolean; Icon: typeof TrendingUp }) => {
-  const { displayedText } = useTypewriter({
+  const { displayedText, isComplete } = useTypewriter({
     text: isActive ? insight.content : '',
     speed: 30,
-    delay: 200,
   });
 
   return (
@@ -64,8 +63,7 @@ const InsightCardContent = ({ insight, isActive, Icon }: { insight: AIInsight; i
       
       <div className="text-white/80 leading-relaxed min-h-[120px]">
         {displayedText}
-        {!displayedText && <span className="animate-pulse">Loading insight...</span>}
-        {displayedText && displayedText.length < insight.content.length && (
+        {!isComplete && displayedText && (
           <motion.span
             className="inline-block w-2 h-4 bg-fire ml-1"
             animate={{ opacity: [1, 0] }}
