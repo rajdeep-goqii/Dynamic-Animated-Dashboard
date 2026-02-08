@@ -9,3 +9,6 @@ export type { FooterProps } from './Footer';
 
 export { Container } from './Container';
 export type { ContainerProps } from './Container';
+
+export { Grid, MetricsGrid, ChartsGrid } from './Grid';
+export type { GridProps, MetricsGridProps, ChartsGridProps } from './Grid';
