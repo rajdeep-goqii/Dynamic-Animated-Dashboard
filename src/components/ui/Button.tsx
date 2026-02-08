@@ -1,6 +1,7 @@
-import { forwardRef, ButtonHTMLAttributes, useRef, MouseEvent, useState } from 'react';
+import { forwardRef, ButtonHTMLAttributes, useRef, MouseEvent } from 'react';
 import { motion, useMotionValue, useSpring, HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { Ripple } from '@/components/animations/Ripple';
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onAnimationStart' | 'onDragStart' | 'onDragEnd' | 'onDrag'> {
   variant?: 'primary' | 'secondary' | 'ghost';
@@ -12,7 +13,6 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', cyber = false, magnetic = false, children, onClick, ...props }, ref) => {
     const buttonRef = useRef<HTMLButtonElement>(null);
-    const [ripples, setRipples] = useState<Array<{ x: number; y: number; id: number }>>([]);
     
     const x = useMotionValue(0);
     const y = useMotionValue(0);
@@ -73,44 +73,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       }
     };
 
-    const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
-      if (buttonRef.current) {
-        const rect = buttonRef.current.getBoundingClientRect();
-        const rippleX = e.clientX - rect.left;
-        const rippleY = e.clientY - rect.top;
-        const rippleId = Date.now();
-        
-        setRipples((prev) => [...prev, { x: rippleX, y: rippleY, id: rippleId }]);
-        
-        setTimeout(() => {
-          setRipples((prev) => prev.filter((r) => r.id !== rippleId));
-        }, 600);
-      }
-      
-      if (onClick) {
-        onClick(e);
-      }
-    };
-
-    const buttonContent = (
-      <>
-        {ripples.map((ripple) => (
-          <span
-            key={ripple.id}
-            className="absolute rounded-full bg-white/30 animate-ripple"
-            style={{
-              left: ripple.x,
-              top: ripple.y,
-              width: 0,
-              height: 0,
-              transform: 'translate(-50%, -50%)',
-            }}
-          />
-        ))}
-        {children}
-      </>
-    );
-
     if (magnetic) {
       return (
         <motion.button
@@ -136,10 +98,12 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           }}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
-          onClick={handleClick}
+          onClick={onClick}
           {...(props as HTMLMotionProps<'button'>)}
         >
-          {buttonContent}
+          <Ripple disabled={props.disabled}>
+            {children}
+          </Ripple>
         </motion.button>
       );
     }
@@ -162,10 +126,12 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           className
         )}
         data-custom-cursor-mount
-        onClick={handleClick}
+        onClick={onClick}
         {...props}
       >
-        {buttonContent}
+        <Ripple disabled={props.disabled}>
+          {children}
+        </Ripple>
       </button>
     );
   }

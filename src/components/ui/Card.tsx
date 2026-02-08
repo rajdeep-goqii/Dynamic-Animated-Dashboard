@@ -1,6 +1,7 @@
 import { forwardRef, HTMLAttributes, useRef, useState, MouseEvent } from 'react';
 import { motion, useAnimation, HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { Ripple } from '@/components/animations/Ripple';
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onAnimationStart' | 'onDragStart' | 'onDragEnd' | 'onDrag'> {
   hover?: boolean;
@@ -106,18 +107,20 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
           transition={{ duration: 0.3 }}
           {...(props as HTMLMotionProps<'div'>)}
         >
-          {tilt && isHovered && (
-            <motion.div
-              className="pointer-events-none absolute inset-0 rounded-lg"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              style={{
-                background: 'radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 107, 53, 0.15), transparent 50%)',
-              }}
-            />
-          )}
-          {children}
+          <Ripple>
+            {tilt && isHovered && (
+              <motion.div
+                className="pointer-events-none absolute inset-0 rounded-lg"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                style={{
+                  background: 'radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 107, 53, 0.15), transparent 50%)',
+                }}
+              />
+            )}
+            {children}
+          </Ripple>
         </motion.div>
       );
     }
@@ -129,7 +132,9 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
         data-custom-cursor-mount
         {...props}
       >
-        {children}
+        <Ripple>
+          {children}
+        </Ripple>
       </div>
     );
   }

@@ -14,5 +14,7 @@ export { default as MouseFollower } from './MouseFollower';
 
 export { RippleEffect } from './RippleEffect';
 
+export { Ripple } from './Ripple';
+
 export { default as MagneticButton } from './MagneticButton';
 export type { MagneticButtonProps } from './MagneticButton';
