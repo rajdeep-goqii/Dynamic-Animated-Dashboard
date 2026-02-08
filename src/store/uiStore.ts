@@ -9,15 +9,27 @@ export interface AIInsight {
   priority: 'low' | 'medium' | 'high' | 'critical';
 }
 
+export type ToastType = 'success' | 'error' | 'warning' | 'info';
+
+export interface Toast {
+  id: string;
+  type: ToastType;
+  message: string;
+  duration?: number;
+}
+
 interface UIState {
   isAIInsightsPanelOpen: boolean;
   aiInsights: AIInsight[];
   particlesEnabled: boolean;
+  toasts: Toast[];
   openAIInsightsPanel: () => void;
   closeAIInsightsPanel: () => void;
   toggleAIInsightsPanel: () => void;
   setParticlesEnabled: (enabled: boolean) => void;
   toggleParticles: () => void;
+  showToast: (type: ToastType, message: string, duration?: number) => void;
+  dismissToast: (id: string) => void;
 }
 
 const mockInsights: AIInsight[] = [
@@ -67,9 +79,26 @@ export const useUIStore = create<UIState>((set) => ({
   isAIInsightsPanelOpen: false,
   aiInsights: mockInsights,
   particlesEnabled: true,
+  toasts: [],
   openAIInsightsPanel: () => set({ isAIInsightsPanelOpen: true }),
   closeAIInsightsPanel: () => set({ isAIInsightsPanelOpen: false }),
   toggleAIInsightsPanel: () => set((state) => ({ isAIInsightsPanelOpen: !state.isAIInsightsPanelOpen })),
   setParticlesEnabled: (enabled: boolean) => set({ particlesEnabled: enabled }),
   toggleParticles: () => set((state) => ({ particlesEnabled: !state.particlesEnabled })),
+  showToast: (type: ToastType, message: string, duration = 3000) =>
+    set((state) => ({
+      toasts: [
+        ...state.toasts,
+        {
+          id: `toast-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+          type,
+          message,
+          duration,
+        },
+      ],
+    })),
+  dismissToast: (id: string) =>
+    set((state) => ({
+      toasts: state.toasts.filter((toast) => toast.id !== id),
+    })),
 }));

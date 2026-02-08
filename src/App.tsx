@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Header, Sidebar, Footer } from './components/layout';
+import { ToastContainer } from './components/ui';
 import DashboardPage from './app/page';
 
 function App() {
@@ -27,6 +28,8 @@ function App() {
         
         <Footer />
       </div>
+
+      <ToastContainer />
     </div>
   );
 }
