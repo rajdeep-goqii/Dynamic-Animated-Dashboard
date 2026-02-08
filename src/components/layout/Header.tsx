@@ -1,5 +1,6 @@
 import { Menu, X, Zap, Search, User, Bell, Settings } from 'lucide-react';
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 
 export interface HeaderProps {
   title?: string;
@@ -26,6 +27,8 @@ export const Header = ({
     { label: 'Settings', icon: Settings, href: '#settings' },
   ];
 
+  const hoverSpringConfig = { stiffness: 300, damping: 30 };
+
   return (
     <header
       className={`glass-card sticky top-0 z-50 border-b border-fire/20 ${className}`}
@@ -34,17 +37,22 @@ export const Header = ({
       <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6 lg:px-8">
         <div className="flex items-center gap-4">
           {onMenuToggle && (
-            <button
+            <motion.button
               onClick={onMenuToggle}
               className="p-2 rounded-lg hover:bg-white/10 transition-colors fire-glow lg:hidden"
               aria-label={isSidebarOpen ? 'Close menu' : 'Open menu'}
+              whileHover={{
+                scale: 1.1,
+                boxShadow: '0 0 20px rgba(255, 107, 53, 0.5)',
+              }}
+              transition={hoverSpringConfig}
             >
               {isSidebarOpen ? (
                 <X className="w-6 h-6 text-fire" />
               ) : (
                 <Menu className="w-6 h-6 text-fire" />
               )}
-            </button>
+            </motion.button>
           )}
           
           <div className="flex items-center gap-2">
@@ -82,26 +90,36 @@ export const Header = ({
         )}
 
         <div className="flex items-center gap-3">
-          <button
+          <motion.button
             className="p-2 rounded-lg text-white/60 hover:text-fire hover:bg-white/5 transition-all fire-glow relative"
             aria-label="Notifications"
+            whileHover={{
+              scale: 1.1,
+              boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
+            }}
+            transition={hoverSpringConfig}
           >
             <Bell className="w-5 h-5" />
             <span className="absolute top-1 right-1 w-2 h-2 bg-fire rounded-full animate-pulse" />
-          </button>
+          </motion.button>
 
           {showUserMenu && (
             <div className="relative">
-              <button
+              <motion.button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                 className="flex items-center gap-2 p-2 rounded-lg text-white/60 hover:text-fire hover:bg-white/5 transition-all fire-glow"
                 aria-label="User menu"
                 aria-expanded={isUserMenuOpen}
+                whileHover={{
+                  scale: 1.05,
+                  boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
+                }}
+                transition={hoverSpringConfig}
               >
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-fire to-orange-600 flex items-center justify-center">
                   <User className="w-5 h-5 text-white" />
                 </div>
-              </button>
+              </motion.button>
 
               {isUserMenuOpen && (
                 <>
@@ -121,23 +139,35 @@ export const Header = ({
                           const Icon = item.icon;
                           return (
                             <li key={item.label}>
-                              <a
+                              <motion.a
                                 href={item.href}
                                 className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/70 hover:text-fire hover:bg-white/5 transition-all glow-effect"
                                 onClick={() => setIsUserMenuOpen(false)}
+                                whileHover={{
+                                  x: 4,
+                                  boxShadow: '0 0 15px rgba(255, 107, 53, 0.3)',
+                                }}
+                                transition={hoverSpringConfig}
                               >
                                 <Icon className="w-4 h-4" />
                                 <span>{item.label}</span>
-                              </a>
+                              </motion.a>
                             </li>
                           );
                         })}
                       </ul>
                     </nav>
                     <div className="p-2 border-t border-white/10">
-                      <button className="w-full px-3 py-2 text-sm text-fire hover:bg-white/5 rounded-lg transition-all text-left">
+                      <motion.button 
+                        className="w-full px-3 py-2 text-sm text-fire hover:bg-white/5 rounded-lg transition-all text-left"
+                        whileHover={{
+                          x: 4,
+                          boxShadow: '0 0 15px rgba(255, 107, 53, 0.3)',
+                        }}
+                        transition={hoverSpringConfig}
+                      >
                         Sign Out
-                      </button>
+                      </motion.button>
                     </div>
                   </div>
                 </>

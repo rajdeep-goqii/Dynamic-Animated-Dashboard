@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ComponentType } from 'react';
+import { motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
@@ -70,6 +71,8 @@ export const Sidebar = ({
     { id: 'components', label: 'Components', icon: Box, href: '#components' },
   ];
 
+  const hoverSpringConfig = { stiffness: 300, damping: 30 };
+
   return (
     <>
       {isOpen && (
@@ -102,17 +105,22 @@ export const Sidebar = ({
               </div>
             )}
             
-            <button
+            <motion.button
               onClick={handleCollapse}
               className="p-2 rounded-lg hover:bg-white/10 transition-colors fire-glow ml-auto"
               aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              whileHover={{
+                scale: 1.1,
+                boxShadow: '0 0 20px rgba(255, 107, 53, 0.5)',
+              }}
+              transition={hoverSpringConfig}
             >
               {isCollapsed ? (
                 <ChevronRight className="w-5 h-5 text-fire" />
               ) : (
                 <ChevronLeft className="w-5 h-5 text-fire" />
               )}
-            </button>
+            </motion.button>
           </div>
 
           <nav className="flex-1 overflow-y-auto py-4 px-3">
@@ -122,7 +130,7 @@ export const Sidebar = ({
                 const isActive = currentActiveItem === item.id;
                 return (
                   <li key={item.label}>
-                    <a
+                    <motion.a
                       href={item.href}
                       onClick={() => handleItemClick(item.id)}
                       className={`
@@ -134,6 +142,12 @@ export const Sidebar = ({
                       `}
                       title={isCollapsed ? item.label : undefined}
                       aria-current={isActive ? 'page' : undefined}
+                      whileHover={{
+                        x: isActive ? 0 : 4,
+                        scale: isActive ? 1 : 1.02,
+                        boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
+                      }}
+                      transition={hoverSpringConfig}
                     >
                       <Icon className={`
                         w-5 h-5 transition-colors flex-shrink-0
@@ -166,7 +180,7 @@ export const Sidebar = ({
                       {isCollapsed && item.badge && (
                         <span className="absolute -top-1 -right-1 w-2 h-2 bg-fire rounded-full animate-pulse" />
                       )}
-                    </a>
+                    </motion.a>
                   </li>
                 );
               })}

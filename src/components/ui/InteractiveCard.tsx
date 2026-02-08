@@ -47,6 +47,8 @@ const InteractiveCard = forwardRef<HTMLDivElement, InteractiveCardProps>(
       }
     };
 
+    const hoverSpringConfig = { stiffness: 300, damping: 30 };
+
     return (
       <motion.div
         ref={(node) => {
@@ -70,6 +72,10 @@ const InteractiveCard = forwardRef<HTMLDivElement, InteractiveCardProps>(
         )}
         data-custom-cursor-mount
         animate={controls}
+        whileHover={{
+          boxShadow: '0 0 30px rgba(255, 107, 53, 0.5), 0 0 60px rgba(255, 107, 53, 0.2)',
+        }}
+        transition={hoverSpringConfig}
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}

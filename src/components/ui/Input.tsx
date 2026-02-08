@@ -1,4 +1,5 @@
-import { forwardRef, InputHTMLAttributes, ReactNode, MouseEvent } from 'react';
+import { forwardRef, InputHTMLAttributes, ReactNode, MouseEvent, useState } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useRipple } from '@/hooks/useRipple';
 import { RippleEffect } from '../animations/RippleEffect';
@@ -14,6 +15,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, error, success, leftIcon, rightIcon, enableRipple = false, ...props }, ref) => {
     const { ripples, createRipple } = useRipple();
+    const [isFocused, setIsFocused] = useState(false);
 
     const baseStyles = 'w-full bg-shadow border rounded-lg px-4 py-2 text-white placeholder:text-gray-500 focus:outline-none transition-all duration-300 data-custom-cursor-mount';
 
@@ -37,26 +39,55 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       }
     };
 
+    const hoverSpringConfig = { stiffness: 300, damping: 30 };
+
     return (
-      <div className="relative" onClick={handleClick}>
+      <motion.div 
+        className="relative" 
+        onClick={handleClick}
+        whileHover={{
+          scale: 1.01,
+        }}
+        transition={hoverSpringConfig}
+      >
         {enableRipple && <RippleEffect ripples={ripples} color="bg-fire/10" />}
         {leftIcon && (
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
+          <motion.div 
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10"
+            animate={{
+              color: isFocused ? 'rgb(255, 107, 53)' : 'rgb(156, 163, 175)',
+            }}
+            transition={hoverSpringConfig}
+          >
             {leftIcon}
-          </div>
+          </motion.div>
         )}
         <input
           ref={ref}
           className={cn(baseStyles, stateStyles, paddingStyles, className)}
           data-custom-cursor-mount
+          onFocus={(e) => {
+            setIsFocused(true);
+            props.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setIsFocused(false);
+            props.onBlur?.(e);
+          }}
           {...props}
         />
         {rightIcon && (
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
+          <motion.div 
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 z-10"
+            animate={{
+              color: isFocused ? 'rgb(255, 107, 53)' : 'rgb(156, 163, 175)',
+            }}
+            transition={hoverSpringConfig}
+          >
             {rightIcon}
-          </div>
+          </motion.div>
         )}
-      </div>
+      </motion.div>
     );
   }
 );

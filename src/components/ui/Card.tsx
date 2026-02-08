@@ -60,7 +60,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
       if (tilt) {
         controls.start({
           scale: 1.02,
-          transition: { duration: 0.3 },
+          transition: { stiffness: 300, damping: 30 },
         });
       }
     };
@@ -71,9 +71,18 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
         rotateX: 0,
         rotateY: 0,
         scale: 1,
-        transition: { duration: 0.5, ease: 'easeOut' },
+        transition: { stiffness: 300, damping: 30 },
       });
     };
+
+    const hoverSpringConfig = { stiffness: 300, damping: 30 };
+    
+    const cardHoverAnimation = hover && !tilt
+      ? {
+          y: -4,
+          boxShadow: '0 0 30px rgba(255, 107, 53, 0.6), 0 0 60px rgba(255, 107, 53, 0.3)',
+        }
+      : undefined;
 
     if (hover || tilt) {
       return (
@@ -92,19 +101,13 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
           onMouseMove={handleMouseMove}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
-          whileHover={
-            hover && !tilt
-              ? {
-                  boxShadow: '0 0 30px rgba(255, 107, 53, 0.6), 0 0 60px rgba(255, 107, 53, 0.3)',
-                }
-              : undefined
-          }
+          whileHover={cardHoverAnimation}
           style={{
             ...(tilt && {
               perspective: '1000px',
             }),
           }}
-          transition={{ duration: 0.3 }}
+          transition={hoverSpringConfig}
           {...(props as HTMLMotionProps<'div'>)}
         >
           <Ripple>

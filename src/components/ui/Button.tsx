@@ -73,6 +73,17 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       }
     };
 
+    const hoverSpringConfig = { stiffness: 300, damping: 30 };
+    
+    const hoverAnimation = {
+      scale: 1.05,
+      boxShadow: cyber 
+        ? '0 0 40px rgba(255, 107, 53, 0.6), 0 0 80px rgba(255, 107, 53, 0.4)'
+        : variant === 'primary'
+        ? '0 0 30px rgba(255, 107, 53, 0.5), 0 10px 30px rgba(255, 107, 53, 0.3)'
+        : '0 0 20px rgba(255, 107, 53, 0.4)',
+    };
+
     if (magnetic) {
       return (
         <motion.button
@@ -96,6 +107,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             x: springX,
             y: springY,
           }}
+          whileHover={hoverAnimation}
+          transition={hoverSpringConfig}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onClick={onClick}
@@ -109,7 +122,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     return (
-      <button
+      <motion.button
         ref={(node) => {
           buttonRef.current = node;
           if (typeof ref === 'function') {
@@ -126,13 +139,15 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           className
         )}
         data-custom-cursor-mount
+        whileHover={hoverAnimation}
+        transition={hoverSpringConfig}
         onClick={onClick}
-        {...props}
+        {...(props as HTMLMotionProps<'button'>)}
       >
         <Ripple disabled={props.disabled}>
           {children}
         </Ripple>
-      </button>
+      </motion.button>
     );
   }
 );

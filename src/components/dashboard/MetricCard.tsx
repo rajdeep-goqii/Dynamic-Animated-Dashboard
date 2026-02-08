@@ -88,11 +88,18 @@ export const MetricCard = ({
     }
   };
 
+  const hoverSpringConfig = { stiffness: 300, damping: 30 };
+
   return (
     <motion.div
       variants={cardVariants}
       initial="hidden"
       animate="visible"
+      whileHover={{
+        y: -4,
+        boxShadow: '0 0 30px rgba(255, 107, 53, 0.5), 0 10px 40px rgba(255, 107, 53, 0.2)',
+      }}
+      transition={hoverSpringConfig}
       className={cn(
         'relative glass-card p-4 sm:p-6 overflow-hidden group',
         'hover:fire-glow transition-all duration-300',
@@ -119,14 +126,21 @@ export const MetricCard = ({
           </div>
 
           {Icon && (
-            <div className="flex-shrink-0 p-2 sm:p-3 rounded-lg bg-fire/10 border border-fire/20 group-hover:bg-fire/20 group-hover:border-fire/40 transition-all duration-300">
+            <motion.div 
+              className="flex-shrink-0 p-2 sm:p-3 rounded-lg bg-fire/10 border border-fire/20 group-hover:bg-fire/20 group-hover:border-fire/40 transition-all duration-300"
+              whileHover={{
+                scale: 1.1,
+                rotate: 5,
+              }}
+              transition={hoverSpringConfig}
+            >
               <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-fire" />
-            </div>
+            </motion.div>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <div
+          <motion.div
             className={cn(
               'flex items-center gap-1 px-2 py-1 rounded-md bg-white/5 border transition-colors',
               getTrendColor(),
@@ -134,12 +148,16 @@ export const MetricCard = ({
               trend === 'down' && 'border-red-500/20 bg-red-500/5',
               trend === 'neutral' && 'border-white/10'
             )}
+            whileHover={{
+              scale: 1.05,
+            }}
+            transition={hoverSpringConfig}
           >
             {renderTrendIcon()}
             <span className="text-xs sm:text-sm font-semibold">
               {Math.abs(change).toFixed(1)}%
             </span>
-          </div>
+          </motion.div>
           <span className="text-xs text-white/40">vs last period</span>
         </div>
       </div>

@@ -187,7 +187,9 @@ export function PredictiveChart({
               />
 
               <Legend
-                wrapperStyle={{ color: 'rgba(255, 255, 255, 0.7)' }}
+                wrapperStyle={{ 
+                  color: 'rgba(255, 255, 255, 0.7)',
+                }}
                 iconType="line"
               />
 
@@ -238,10 +240,13 @@ export function PredictiveChart({
                     : false
                 }
                 activeDot={{
-                  r: 6,
+                  r: 7,
                   fill: COLORS.historical,
                   stroke: '#000',
                   strokeWidth: 2,
+                  style: { 
+                    filter: 'drop-shadow(0 0 8px rgba(255, 107, 53, 0.8))',
+                  }
                 }}
                 isAnimationActive={true}
                 animationDuration={1000}
@@ -269,10 +274,13 @@ export function PredictiveChart({
                         : false
                     }
                     activeDot={{
-                      r: 6,
+                      r: 7,
                       fill: COLORS.predicted,
                       stroke: '#000',
                       strokeWidth: 2,
+                      style: { 
+                        filter: 'drop-shadow(0 0 8px rgba(16, 185, 129, 0.8))',
+                      }
                     }}
                     isAnimationActive={true}
                     animationDuration={1000}

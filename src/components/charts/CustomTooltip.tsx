@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 interface CustomTooltipProps {
@@ -28,13 +29,18 @@ export function CustomTooltip({
     return null;
   }
 
+  const hoverSpringConfig = { stiffness: 300, damping: 30 };
+
   return (
-    <div
+    <motion.div
       className={cn(
         'glass-card px-4 py-3 shadow-xl border border-white/20',
         'animate-in fade-in-0 zoom-in-95 duration-200'
       )}
       data-custom-cursor-mount
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={hoverSpringConfig}
     >
       {label && (
         <p className="text-sm font-medium text-gray-300 mb-2">
@@ -57,7 +63,16 @@ export function CustomTooltip({
           }
 
           return (
-            <div key={`tooltip-${index}`} className="flex items-center gap-2">
+            <motion.div 
+              key={`tooltip-${index}`} 
+              className="flex items-center gap-2"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ 
+                ...hoverSpringConfig,
+                delay: index * 0.05 
+              }}
+            >
               <div
                 className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: color }}
@@ -66,10 +81,10 @@ export function CustomTooltip({
               <span className="text-sm font-semibold text-white ml-auto">
                 {displayValue}
               </span>
-            </div>
+            </motion.div>
           );
         })}
       </div>
-    </div>
+    </motion.div>
   );
 }

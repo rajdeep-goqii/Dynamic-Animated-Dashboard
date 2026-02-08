@@ -72,6 +72,8 @@ const Tooltip = ({
     },
   };
 
+  const hoverSpringConfig = { stiffness: 300, damping: 30 };
+
   return (
     <div
       className="relative inline-flex"
@@ -90,20 +92,21 @@ const Tooltip = ({
             initial="initial"
             animate="animate"
             exit="exit"
-            transition={{
-              duration: 0.15,
-              ease: 'easeOut',
-            }}
+            transition={hoverSpringConfig}
           >
-            <div
+            <motion.div
               className={cn(
                 'glass-card px-3 py-2 text-sm text-white shadow-xl border-fire/20',
                 'max-w-xs whitespace-nowrap',
                 className
               )}
+              whileHover={{
+                boxShadow: '0 0 20px rgba(255, 107, 53, 0.4), 0 10px 40px rgba(0, 0, 0, 0.5)',
+              }}
+              transition={hoverSpringConfig}
             >
               {content}
-            </div>
+            </motion.div>
             <div
               className={cn(
                 'absolute w-0 h-0 border-solid',

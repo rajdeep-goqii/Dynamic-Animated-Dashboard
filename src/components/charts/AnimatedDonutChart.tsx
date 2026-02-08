@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   PieChart,
   Pie,
@@ -31,10 +33,21 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
   }
 
   return (
-    <div className="glass-card px-4 py-3 shadow-xl border border-white/20 backdrop-blur-md bg-[#1A1A1A]/90">
+    <motion.div 
+      className="glass-card px-4 py-3 shadow-xl border border-white/20 backdrop-blur-md bg-[#1A1A1A]/90"
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ stiffness: 300, damping: 30 }}
+    >
       <div className="space-y-1">
         {payload.map((entry, index: number) => (
-          <div key={`tooltip-${index}`} className="flex items-center gap-2">
+          <motion.div 
+            key={`tooltip-${index}`} 
+            className="flex items-center gap-2"
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ stiffness: 300, damping: 30, delay: index * 0.05 }}
+          >
             <div
               className="w-3 h-3 rounded-full"
               style={{ backgroundColor: entry.payload.fill }}
@@ -43,10 +56,10 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
             <span className="text-sm font-semibold text-white ml-auto">
               {entry.value}
             </span>
-          </div>
+          </motion.div>
         ))}
       </div>
-    </div>
+    </motion.div>
   );
 };
 
@@ -88,6 +101,16 @@ const renderCustomLabel = ({
 };
 
 export function AnimatedDonutChart({ data, height = 300 }: AnimatedDonutChartProps) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  const onPieEnter = (_: unknown, index: number) => {
+    setActiveIndex(index);
+  };
+
+  const onPieLeave = () => {
+    setActiveIndex(null);
+  };
+
   return (
     <ResponsiveContainer width="100%" height={height}>
       <PieChart>
@@ -104,9 +127,18 @@ export function AnimatedDonutChart({ data, height = 300 }: AnimatedDonutChartPro
           isAnimationActive={true}
           animationDuration={1500}
           animationBegin={0}
+          onMouseEnter={onPieEnter}
+          onMouseLeave={onPieLeave}
         >
           {data.map((_, index) => (
-            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+            <Cell 
+              key={`cell-${index}`} 
+              fill={COLORS[index % COLORS.length]}
+              opacity={activeIndex === null || activeIndex === index ? 1 : 0.6}
+              style={{ 
+                transition: 'opacity 0.3s ease',
+              }}
+            />
           ))}
         </Pie>
         <Tooltip content={<CustomTooltip />} />

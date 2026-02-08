@@ -1,7 +1,8 @@
 import { forwardRef, HTMLAttributes } from 'react';
+import { motion, HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
-export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onAnimationStart' | 'onDragStart' | 'onDragEnd' | 'onDrag'> {
   variant?: 'default' | 'success' | 'warning' | 'error' | 'info';
   size?: 'sm' | 'md' | 'lg';
 }
@@ -24,8 +25,18 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       lg: 'px-4 py-1.5 text-base',
     };
 
+    const glowColors = {
+      default: '0 0 15px rgba(255, 107, 53, 0.5)',
+      success: '0 0 15px rgba(34, 197, 94, 0.5)',
+      warning: '0 0 15px rgba(234, 179, 8, 0.5)',
+      error: '0 0 15px rgba(239, 68, 68, 0.5)',
+      info: '0 0 15px rgba(59, 130, 246, 0.5)',
+    };
+
+    const hoverSpringConfig = { stiffness: 300, damping: 30 };
+
     return (
-      <span
+      <motion.span
         ref={ref}
         className={cn(
           baseStyles,
@@ -34,10 +45,15 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
           className
         )}
         data-custom-cursor-mount
-        {...props}
+        whileHover={{
+          scale: 1.1,
+          boxShadow: glowColors[variant],
+        }}
+        transition={hoverSpringConfig}
+        {...(props as HTMLMotionProps<'span'>)}
       >
         {children}
-      </span>
+      </motion.span>
     );
   }
 );
