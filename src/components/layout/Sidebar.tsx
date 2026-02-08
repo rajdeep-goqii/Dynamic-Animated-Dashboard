@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { ComponentType } from 'react';
 import { motion } from 'framer-motion';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   ChevronLeft,
   ChevronRight,
@@ -41,7 +42,7 @@ export const Sidebar = ({
   className = '',
 }: SidebarProps) => {
   const [internalCollapsed, setInternalCollapsed] = useState(false);
-  const location = useLocation();
+  const pathname = usePathname();
   
   const isCollapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
   
@@ -59,10 +60,10 @@ export const Sidebar = ({
     { id: 'analytics', label: 'Analytics', icon: Activity, href: '/analytics' },
     { id: 'realtime', label: 'Real-time', icon: Network, badge: 'LIVE', href: '/realtime' },
     { id: '3d', label: '3D Viz', icon: Box, href: '/3d' },
-    { id: 'database', label: 'Database', icon: Database, badge: '3', href: '#database' },
-    { id: 'processor', label: 'Processor', icon: Cpu, href: '#processor' },
-    { id: 'security', label: 'Security', icon: Shield, href: '#security' },
-    { id: 'code', label: 'Code', icon: Code, href: '#code' },
+    { id: 'database', label: 'Database', icon: Database, badge: '3', href: '/database' },
+    { id: 'processor', label: 'Processor', icon: Cpu, href: '/processor' },
+    { id: 'security', label: 'Security', icon: Shield, href: '/security' },
+    { id: 'code', label: 'Code', icon: Code, href: '/code' },
   ];
 
   const hoverSpringConfig = { stiffness: 300, damping: 30 };
@@ -123,8 +124,7 @@ export const Sidebar = ({
                 const Icon = item.icon;
                 const isActive = activeItem !== undefined 
                   ? activeItem === item.id 
-                  : location.pathname === item.href || (location.pathname === '/' && item.href === '/dashboard');
-                const isExternalLink = item.href.startsWith('#');
+                  : pathname === item.href || (pathname === '/' && item.href === '/dashboard');
                 
                 const content = (
                   <>
@@ -172,41 +172,24 @@ export const Sidebar = ({
 
                 return (
                   <li key={item.label}>
-                    {isExternalLink ? (
-                      <motion.a
+                    <motion.div
+                      whileHover={{
+                        x: isActive ? 0 : 4,
+                        scale: isActive ? 1 : 1.02,
+                        boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
+                      }}
+                      transition={hoverSpringConfig}
+                    >
+                      <Link
                         href={item.href}
                         className={className}
                         title={isCollapsed ? item.label : undefined}
                         aria-current={isActive ? 'page' : undefined}
-                        whileHover={{
-                          x: isActive ? 0 : 4,
-                          scale: isActive ? 1 : 1.02,
-                          boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
-                        }}
-                        transition={hoverSpringConfig}
+                        onClick={onClose}
                       >
                         {content}
-                      </motion.a>
-                    ) : (
-                      <motion.div
-                        whileHover={{
-                          x: isActive ? 0 : 4,
-                          scale: isActive ? 1 : 1.02,
-                          boxShadow: '0 0 20px rgba(255, 107, 53, 0.4)',
-                        }}
-                        transition={hoverSpringConfig}
-                      >
-                        <Link
-                          to={item.href}
-                          className={className}
-                          title={isCollapsed ? item.label : undefined}
-                          aria-current={isActive ? 'page' : undefined}
-                          onClick={onClose}
-                        >
-                          {content}
-                        </Link>
-                      </motion.div>
-                    )}
+                      </Link>
+                    </motion.div>
                   </li>
                 );
               })}

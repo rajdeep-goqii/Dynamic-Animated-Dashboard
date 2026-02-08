@@ -1,6 +1,8 @@
 import { Menu, X, Zap, Search, User, Bell, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 export interface HeaderProps {
   title?: string;
@@ -21,10 +23,11 @@ export const Header = ({
 }: HeaderProps) => {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   const userMenuItems = [
-    { label: 'Profile', icon: User, href: '#profile' },
-    { label: 'Settings', icon: Settings, href: '#settings' },
+    { label: 'Profile', icon: User, href: '/profile' },
+    { label: 'Settings', icon: Settings, href: '/settings' },
   ];
 
   const hoverSpringConfig = { stiffness: 300, damping: 30 };
@@ -137,21 +140,27 @@ export const Header = ({
                       <ul className="space-y-1">
                         {userMenuItems.map((item) => {
                           const Icon = item.icon;
+                          const isActive = pathname === item.href;
                           return (
                             <li key={item.label}>
-                              <motion.a
-                                href={item.href}
-                                className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/70 hover:text-fire hover:bg-white/5 transition-all glow-effect"
-                                onClick={() => setIsUserMenuOpen(false)}
-                                whileHover={{
-                                  x: 4,
-                                  boxShadow: '0 0 15px rgba(255, 107, 53, 0.3)',
-                                }}
-                                transition={hoverSpringConfig}
-                              >
-                                <Icon className="w-4 h-4" />
-                                <span>{item.label}</span>
-                              </motion.a>
+                              <Link href={item.href} legacyBehavior passHref>
+                                <motion.a
+                                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all glow-effect ${
+                                    isActive
+                                      ? 'text-fire bg-white/5'
+                                      : 'text-white/70 hover:text-fire hover:bg-white/5'
+                                  }`}
+                                  onClick={() => setIsUserMenuOpen(false)}
+                                  whileHover={{
+                                    x: 4,
+                                    boxShadow: '0 0 15px rgba(255, 107, 53, 0.3)',
+                                  }}
+                                  transition={hoverSpringConfig}
+                                >
+                                  <Icon className="w-4 h-4" />
+                                  <span>{item.label}</span>
+                                </motion.a>
+                              </Link>
                             </li>
                           );
                         })}
