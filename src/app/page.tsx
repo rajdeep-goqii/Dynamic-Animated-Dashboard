@@ -1,113 +1,431 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { motion } from 'framer-motion';
+import { DollarSign, Users, TrendingUp, ArrowUpRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  AreaChart,
+  Area,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
+import { generateTimeSeriesData, generateCategoryData, generateMultiSeriesData } from '../lib/mockData';
+import { format } from 'date-fns';
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 },
+};
+
+const fadeInUp = {
+  hidden: { opacity: 0, y: 40 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+    },
+  },
+};
+
+const float = {
+  y: [0, -10, 0],
+  transition: {
+    duration: 3,
+    repeat: Infinity,
+  },
+};
+
+interface MetricCardProps {
+  label: string;
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  change: number;
+  icon: React.ComponentType<{ className?: string }>;
+  delay?: number;
+}
+
+function MetricCard({ label, value, prefix = '', suffix = '', change, icon: Icon, delay = 0 }: MetricCardProps) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let startTime: number;
+    const duration = 2000;
+    const startValue = 0;
+    const endValue = value;
+
+    const animate = (currentTime: number) => {
+      if (!startTime) startTime = currentTime;
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+      const currentCount = startValue + (endValue - startValue) * easeOutQuart;
+
+      setCount(currentCount);
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    };
+
+    const timer = setTimeout(() => {
+      requestAnimationFrame(animate);
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  const formatValue = (val: number) => {
+    if (suffix === '%') {
+      return val.toFixed(1);
+    }
+    if (prefix === '$') {
+      return val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    }
+    return val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  };
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
-      <div className="z-10 w-full max-w-5xl items-center justify-between font-mono text-sm lg:flex">
-        <p className="fixed left-0 top-0 flex w-full justify-center border-b border-gray-300 bg-gradient-to-b from-zinc-200 pb-6 pt-8 backdrop-blur-2xl dark:border-neutral-800 dark:bg-zinc-800/30 dark:from-inherit lg:static lg:w-auto  lg:rounded-xl lg:border lg:bg-gray-200 lg:p-4 lg:dark:bg-zinc-800/30">
-          Get started by editing&nbsp;
-          <code className="font-mono font-bold">src/app/page.tsx</code>
-        </p>
-        <div className="fixed bottom-0 left-0 flex h-48 w-full items-end justify-center bg-gradient-to-t from-white via-white dark:from-black dark:via-black lg:static lg:size-auto lg:bg-none">
-          <a
-            className="pointer-events-none flex place-items-center gap-2 p-8 lg:pointer-events-auto lg:p-0"
-            href="https://vercel.com?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            By{" "}
-            <Image
-              src="/vercel.svg"
-              alt="Vercel Logo"
-              className="dark:invert"
-              width={100}
-              height={24}
-              priority
+    <motion.div
+      variants={item}
+      className="glass-card p-6 fire-glow"
+      data-custom-cursor-mount
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <p className="text-white/60 text-sm font-medium mb-1">{label}</p>
+          <p className="text-3xl font-bold text-white mb-2">
+            {prefix}{formatValue(count)}{suffix}
+          </p>
+          <div className="flex items-center gap-1">
+            <ArrowUpRight
+              className={`w-4 h-4 ${change >= 0 ? 'text-green-500' : 'text-red-500 rotate-90'}`}
             />
-          </a>
+            <span
+              className={`text-sm font-medium ${change >= 0 ? 'text-green-500' : 'text-red-500'}`}
+            >
+              {change >= 0 ? '+' : ''}{change}%
+            </span>
+            <span className="text-white/40 text-sm ml-1">vs last month</span>
+          </div>
+        </div>
+        <div className="p-3 rounded-lg bg-fire/10 border border-fire/20">
+          <Icon className="w-6 h-6 text-fire" />
         </div>
       </div>
+    </motion.div>
+  );
+}
 
-      <div className="relative z-[-1] flex place-items-center before:absolute before:h-[300px] before:w-full before:-translate-x-1/2 before:rounded-full before:bg-gradient-radial before:from-white before:to-transparent before:blur-2xl before:content-[''] after:absolute after:-z-20 after:h-[180px] after:w-full after:translate-x-1/3 after:bg-gradient-conic after:from-sky-200 after:via-blue-200 after:blur-2xl after:content-[''] before:dark:bg-gradient-to-br before:dark:from-transparent before:dark:to-blue-700 before:dark:opacity-10 after:dark:from-sky-900 after:dark:via-[#0141ff] after:dark:opacity-40 sm:before:w-[480px] sm:after:w-[240px] before:lg:h-[360px]">
-        <Image
-          className="relative dark:drop-shadow-[0_0_0.3rem_#ffffff70] dark:invert"
-          src="/next.svg"
-          alt="Next.js Logo"
-          width={180}
-          height={37}
-          priority
-        />
+interface TooltipProps {
+  active?: boolean;
+  payload?: Array<{
+    name: string;
+    value: number | string;
+    color: string;
+  }>;
+  label?: string;
+}
+
+function CustomTooltip({ active, payload, label }: TooltipProps) {
+  if (!active || !payload || !payload.length) return null;
+
+  return (
+    <div className="glass-card p-3 border-fire/30">
+      <p className="text-white/60 text-xs mb-1">{label}</p>
+      {payload.map((entry, index) => (
+        <div key={index} className="flex items-center gap-2">
+          <div
+            className="w-2 h-2 rounded-full"
+            style={{ backgroundColor: entry.color }}
+          />
+          <span className="text-white text-sm font-medium">
+            {entry.name}: {typeof entry.value === 'number' ? entry.value.toLocaleString() : entry.value}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const revenueData = generateMultiSeriesData(
+    ['Revenue', 'Target'],
+    {
+      points: 12,
+      startValue: 45000,
+      trend: 'up',
+      volatility: 0.15,
+      startDate: new Date(new Date().setMonth(new Date().getMonth() - 11)),
+      interval: 'month',
+    }
+  ).map((point) => ({
+    name: format(new Date(point.timestamp || 0), 'MMM'),
+    Revenue: point.secondary?.['Revenue'] || 0,
+    Target: point.secondary?.['Target'] || 0,
+  }));
+
+  const categoryData = generateCategoryData({
+    categories: ['Product', 'Service', 'Subscription', 'Licensing', 'Support'],
+    minValue: 5000,
+    maxValue: 35000,
+  });
+
+  const areaData = generateTimeSeriesData({
+    points: 30,
+    startValue: 25000,
+    trend: 'up',
+    volatility: 0.1,
+    startDate: new Date(new Date().setDate(new Date().getDate() - 29)),
+    interval: 'day',
+  }).map((point) => ({
+    name: format(new Date(point.timestamp), 'MMM d'),
+    value: point.value,
+  }));
+
+  const donutData = [
+    { name: 'Direct', value: 4500, color: '#FF6B35' },
+    { name: 'Organic', value: 3200, color: '#FF8C42' },
+    { name: 'Referral', value: 2100, color: '#EF4444' },
+    { name: 'Social', value: 1800, color: '#F97316' },
+    { name: 'Email', value: 1400, color: '#FB923C' },
+  ];
+
+  const metrics = [
+    {
+      label: 'Total Revenue',
+      value: 248500,
+      prefix: '$',
+      change: 12.5,
+      icon: DollarSign,
+    },
+    {
+      label: 'Active Users',
+      value: 14250,
+      change: 8.2,
+      icon: Users,
+    },
+    {
+      label: 'Conversion Rate',
+      value: 3.8,
+      suffix: '%',
+      change: 2.4,
+      icon: TrendingUp,
+    },
+    {
+      label: 'Growth Rate',
+      value: 24.7,
+      suffix: '%',
+      change: 5.1,
+      icon: ArrowUpRight,
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-shadow-dark">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <motion.section
+          initial="hidden"
+          animate="show"
+          variants={fadeInUp}
+          className="mb-16 text-center"
+        >
+          <motion.h1
+            className="text-5xl md:text-6xl lg:text-7xl font-bold gradient-text mb-6"
+            animate={float}
+          >
+            Dashboard Overview
+          </motion.h1>
+          <motion.p
+            className="text-xl text-white/60 max-w-2xl mx-auto"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+          >
+            Real-time analytics and insights for your business performance
+          </motion.p>
+        </motion.section>
+
+        <motion.section
+          variants={container}
+          initial="hidden"
+          animate="show"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12"
+        >
+          {metrics.map((metric, index) => (
+            <MetricCard
+              key={metric.label}
+              {...metric}
+              delay={index * 100}
+            />
+          ))}
+        </motion.section>
+
+        <motion.section
+          variants={container}
+          initial="hidden"
+          animate="show"
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6"
+        >
+          <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
+            <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+              <span className="w-1 h-6 bg-fire rounded-full" />
+              Revenue Trends
+            </h2>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={revenueData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis
+                  dataKey="name"
+                  stroke="rgba(255,255,255,0.5)"
+                  style={{ fontSize: '12px' }}
+                />
+                <YAxis
+                  stroke="rgba(255,255,255,0.5)"
+                  style={{ fontSize: '12px' }}
+                  tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Legend
+                  wrapperStyle={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)' }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="Revenue"
+                  stroke="#FF6B35"
+                  strokeWidth={3}
+                  dot={{ fill: '#FF6B35', r: 4 }}
+                  activeDot={{ r: 6 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="Target"
+                  stroke="#EF4444"
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  dot={{ fill: '#EF4444', r: 3 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </motion.div>
+
+          <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
+            <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+              <span className="w-1 h-6 bg-fire rounded-full" />
+              Revenue by Category
+            </h2>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={categoryData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis
+                  dataKey="name"
+                  stroke="rgba(255,255,255,0.5)"
+                  style={{ fontSize: '12px' }}
+                />
+                <YAxis
+                  stroke="rgba(255,255,255,0.5)"
+                  style={{ fontSize: '12px' }}
+                  tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Bar dataKey="value" fill="#FF6B35" radius={[8, 8, 0, 0]} name="Revenue" />
+              </BarChart>
+            </ResponsiveContainer>
+          </motion.div>
+
+          <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
+            <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+              <span className="w-1 h-6 bg-fire rounded-full" />
+              Daily Performance
+            </h2>
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={areaData}>
+                <defs>
+                  <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#FF6B35" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="#FF6B35" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis
+                  dataKey="name"
+                  stroke="rgba(255,255,255,0.5)"
+                  style={{ fontSize: '12px' }}
+                  interval="preserveStartEnd"
+                  minTickGap={30}
+                />
+                <YAxis
+                  stroke="rgba(255,255,255,0.5)"
+                  style={{ fontSize: '12px' }}
+                  tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#FF6B35"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorValue)"
+                  name="Revenue"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </motion.div>
+
+          <motion.div variants={item} className="glass-card p-6" data-custom-cursor-mount>
+            <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+              <span className="w-1 h-6 bg-fire rounded-full" />
+              Traffic Sources
+            </h2>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={donutData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  paddingAngle={2}
+                  dataKey="value"
+                >
+                  {donutData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip content={<CustomTooltip />} />
+                <Legend
+                  wrapperStyle={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)' }}
+                  iconType="circle"
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </motion.div>
+        </motion.section>
       </div>
-
-      <div className="mb-32 grid text-center lg:mb-0 lg:w-full lg:max-w-5xl lg:grid-cols-4 lg:text-left">
-        <a
-          href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2 className="mb-3 text-2xl font-semibold">
-            Docs{" "}
-            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-              -&gt;
-            </span>
-          </h2>
-          <p className="m-0 max-w-[30ch] text-sm opacity-50">
-            Find in-depth information about Next.js features and API.
-          </p>
-        </a>
-
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2 className="mb-3 text-2xl font-semibold">
-            Learn{" "}
-            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-              -&gt;
-            </span>
-          </h2>
-          <p className="m-0 max-w-[30ch] text-sm opacity-50">
-            Learn about Next.js in an interactive course with&nbsp;quizzes!
-          </p>
-        </a>
-
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2 className="mb-3 text-2xl font-semibold">
-            Templates{" "}
-            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-              -&gt;
-            </span>
-          </h2>
-          <p className="m-0 max-w-[30ch] text-sm opacity-50">
-            Explore starter templates for Next.js.
-          </p>
-        </a>
-
-        <a
-          href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2 className="mb-3 text-2xl font-semibold">
-            Deploy{" "}
-            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-              -&gt;
-            </span>
-          </h2>
-          <p className="m-0 max-w-[30ch] text-balance text-sm opacity-50">
-            Instantly deploy your Next.js site to a shareable URL with Vercel.
-          </p>
-        </a>
-      </div>
-    </main>
+    </div>
   );
 }

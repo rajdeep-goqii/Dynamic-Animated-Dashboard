@@ -153,13 +153,13 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
 export function throttle<T extends (...args: unknown[]) => unknown>(
   func: T,
   limit: number
-): (...args: Parameters<T>) => void {
+): (...args: Parameters<T>) => ReturnType<T> | undefined {
   let inThrottle: boolean = false;
-  let lastResult: ReturnType<T>;
+  let lastResult: ReturnType<T> | undefined;
 
   return function (this: unknown, ...args: Parameters<T>) {
     if (!inThrottle) {
-      lastResult = func.apply(this, args);
+      lastResult = func.apply(this, args) as ReturnType<T>;
       inThrottle = true;
 
       setTimeout(() => {
