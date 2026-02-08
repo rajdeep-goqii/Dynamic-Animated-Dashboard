@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
-import "./globals.css";
+'use client';
 
-export const metadata: Metadata = {
-  title: "Dynamic Animated Dashboard",
-  description: "A modern dashboard with animations and 3D visualizations",
-};
+import { PageTransition } from '../src/components/animations';
+import "./globals.css";
 
 export default function RootLayout({
   children,
@@ -14,7 +11,16 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        {children}
+        <PageTransition
+          duration={0.6}
+          stiffness={100}
+          damping={20}
+          mass={1}
+          initialY={20}
+          exitY={-20}
+        >
+          {children}
+        </PageTransition>
       </body>
     </html>
   );

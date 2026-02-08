@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Header, Sidebar, Footer } from './components/layout';
 import { ToastContainer } from './components/ui';
+import { PageTransition } from './components/animations';
 import DashboardPage from './app/page';
 
 function App() {
@@ -23,7 +24,16 @@ function App() {
         />
         
         <main className="flex-1">
-          <DashboardPage />
+          <PageTransition
+            duration={0.6}
+            stiffness={100}
+            damping={20}
+            mass={1}
+            initialY={20}
+            exitY={-20}
+          >
+            <DashboardPage />
+          </PageTransition>
         </main>
         
         <Footer />
