@@ -21,6 +21,7 @@ function AppContent() {
         isCollapsed={isSidebarCollapsed}
         onCollapse={setIsSidebarCollapsed}
         onClose={() => setIsSidebarOpen(false)}
+        activeItem={location.pathname.slice(1) || 'dashboard'}
       />
       
       <div className="flex flex-col flex-1 min-w-0">
