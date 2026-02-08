@@ -1,7 +1,8 @@
 import { forwardRef, HTMLAttributes } from 'react';
+import { motion, HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onAnimationStart' | 'onDragStart' | 'onDragEnd' | 'onDrag'> {
   hover?: boolean;
   padding?: 'none' | 'sm' | 'md' | 'lg';
 }
@@ -15,20 +16,37 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
       lg: 'p-8',
     };
 
-    const hoverStyles = hover
-      ? 'hover:bg-white/10 hover:border-fire/30 hover:shadow-[0_0_30px_rgba(255,107,53,0.2)] transition-all duration-300'
-      : '';
+    const baseStyles = cn(
+      'rounded-lg',
+      'border border-[rgba(255,107,53,0.3)]',
+      'bg-[rgba(26,26,26,0.5)]',
+      '[backdrop-filter:blur(16px)]',
+      paddingStyles[padding],
+      'data-custom-cursor-mount',
+      className
+    );
+
+    if (hover) {
+      return (
+        <motion.div
+          ref={ref}
+          className={baseStyles}
+          data-custom-cursor-mount
+          whileHover={{
+            boxShadow: '0 0 30px rgba(255, 107, 53, 0.6), 0 0 60px rgba(255, 107, 53, 0.3)',
+          }}
+          transition={{ duration: 0.3 }}
+          {...(props as HTMLMotionProps<'div'>)}
+        >
+          {children}
+        </motion.div>
+      );
+    }
 
     return (
       <div
         ref={ref}
-        className={cn(
-          'glass-card',
-          paddingStyles[padding],
-          hoverStyles,
-          'data-custom-cursor-mount',
-          className
-        )}
+        className={baseStyles}
         data-custom-cursor-mount
         {...props}
       >
