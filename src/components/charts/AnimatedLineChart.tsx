@@ -10,10 +10,15 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { ChartDataPoint } from '../../types/dashboard';
+import { ExportButton } from '../ui/ExportButton';
+import { ExportFormat } from '../../lib/export';
+import { useUIStore } from '../../store/uiStore';
 
 interface AnimatedLineChartProps {
   data: ChartDataPoint[];
   height?: number;
+  enableExport?: boolean;
+  exportFilename?: string;
 }
 
 interface TooltipProps {
@@ -67,11 +72,33 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
   );
 };
 
-export function AnimatedLineChart({ data, height = 300 }: AnimatedLineChartProps) {
+export function AnimatedLineChart({ 
+  data, 
+  height = 300, 
+  enableExport = true,
+  exportFilename = 'line-chart-data'
+}: AnimatedLineChartProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const { showToast } = useUIStore();
+
+  const handleExport = (format: ExportFormat) => {
+    showToast('success', `Data exported successfully as ${format.toUpperCase()}`);
+  };
 
   return (
-    <ResponsiveContainer width="100%" height={height}>
+    <div className="relative">
+      {enableExport && (
+        <div className="absolute top-0 right-0 z-10">
+          <ExportButton
+            data={data}
+            filename={exportFilename}
+            onExport={handleExport}
+            variant="ghost"
+            size="sm"
+          />
+        </div>
+      )}
+      <ResponsiveContainer width="100%" height={height}>
       <LineChart 
         data={data}
         onMouseMove={(state) => {
@@ -118,5 +145,6 @@ export function AnimatedLineChart({ data, height = 300 }: AnimatedLineChartProps
         />
       </LineChart>
     </ResponsiveContainer>
+    </div>
   );
 }

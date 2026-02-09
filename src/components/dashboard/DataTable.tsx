@@ -22,8 +22,6 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Search,
-  FileJson,
-  FileText,
   X,
   Settings2,
 } from 'lucide-react';
@@ -32,6 +30,9 @@ import { debounce } from '@/lib/utils';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Skeleton from '@/components/ui/Skeleton';
+import { ExportButton } from '@/components/ui/ExportButton';
+import { ExportFormat } from '@/lib/export';
+import { useUIStore } from '@/store/uiStore';
 
 export interface DataTableProps<TData> {
   columns: ColumnDef<TData>[];
@@ -46,6 +47,7 @@ export interface DataTableProps<TData> {
   pageSize?: number;
   onRowSelectionChange?: (selectedRows: TData[]) => void;
   className?: string;
+  exportFilename?: string;
 }
 
 export function DataTable<TData>({
@@ -61,6 +63,7 @@ export function DataTable<TData>({
   pageSize = 10,
   onRowSelectionChange,
   className,
+  exportFilename = 'table-data',
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -68,6 +71,8 @@ export function DataTable<TData>({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [globalFilter, setGlobalFilter] = useState('');
   const [showColumnSettings, setShowColumnSettings] = useState(false);
+  const [exportFiltered, setExportFiltered] = useState(true);
+  const { showToast } = useUIStore();
 
   // Add selection column if enabled
   const tableColumns = useMemo(() => {
@@ -137,52 +142,35 @@ export function DataTable<TData>({
 
   // Debounced search handler
   const debouncedSetGlobalFilter = useMemo(
-    () => debounce(setGlobalFilter, 300),
-    []
+    () => {
+      const handler = (value: string) => setGlobalFilter(value);
+      return debounce(handler as (...args: unknown[]) => unknown, 300);
+    },
+    [setGlobalFilter]
   );
 
   const handleSearchChange = (value: string) => {
     debouncedSetGlobalFilter(value);
   };
 
-  // Export handlers
-  const exportToCSV = () => {
-    const headers = table
+  const handleExport = (format: ExportFormat) => {
+    const dataType = exportFiltered ? 'filtered' : 'full';
+    const rowCount = exportFiltered ? table.getFilteredRowModel().rows.length : data.length;
+    showToast('success', `Exported ${rowCount} rows of ${dataType} data as ${format.toUpperCase()}`);
+  };
+
+  const getExportData = () => {
+    if (exportFiltered) {
+      return table.getFilteredRowModel().rows.map((row) => row.original);
+    }
+    return data;
+  };
+
+  const getExportColumns = () => {
+    return table
       .getAllColumns()
       .filter((col) => col.getIsVisible() && col.id !== 'select')
       .map((col) => col.id);
-
-    const rows = table.getFilteredRowModel().rows.map((row) => {
-      return headers.map((header) => {
-        const cell = row.getValue(header);
-        return typeof cell === 'object' ? JSON.stringify(cell) : String(cell ?? '');
-      });
-    });
-
-    const csv = [
-      headers.join(','),
-      ...rows.map((row) => row.map((cell) => `"${cell}"`).join(',')),
-    ].join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `data-export-${Date.now()}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const exportToJSON = () => {
-    const data = table.getFilteredRowModel().rows.map((row) => row.original);
-    const json = JSON.stringify(data, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `data-export-${Date.now()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
   };
 
   const selectedRowCount = table.getSelectedRowModel().rows.length;
@@ -203,7 +191,19 @@ export function DataTable<TData>({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+            {enableExport && (
+              <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer data-custom-cursor-mount">
+                <input
+                  type="checkbox"
+                  checked={exportFiltered}
+                  onChange={(e) => setExportFiltered(e.target.checked)}
+                  className="w-4 h-4 rounded border-fire/30 bg-shadow text-fire focus:ring-2 focus:ring-fire focus:ring-offset-0 cursor-pointer"
+                />
+                <span>Export filtered only</span>
+              </label>
+            )}
+            
             {enableColumnFilters && (
               <Button
                 variant="ghost"
@@ -217,26 +217,15 @@ export function DataTable<TData>({
             )}
 
             {enableExport && (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={exportToCSV}
-                  disabled={loading || data.length === 0}
-                >
-                  <FileText className="w-4 h-4 mr-2" />
-                  CSV
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={exportToJSON}
-                  disabled={loading || data.length === 0}
-                >
-                  <FileJson className="w-4 h-4 mr-2" />
-                  JSON
-                </Button>
-              </div>
+              <ExportButton
+                data={getExportData()}
+                filename={exportFilename}
+                columns={getExportColumns()}
+                onExport={handleExport}
+                disabled={loading || data.length === 0}
+                variant="ghost"
+                size="sm"
+              />
             )}
           </div>
         </div>

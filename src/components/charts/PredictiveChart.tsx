@@ -21,6 +21,9 @@ import {
   PredictionConfig,
 } from '../../lib/ai';
 import Button from '../ui/Button';
+import { ExportButton } from '../ui/ExportButton';
+import { ExportFormat } from '../../lib/export';
+import { useUIStore } from '../../store/uiStore';
 
 interface PredictiveChartProps {
   data: Array<{ timestamp: string | number | Date; value: number }>;
@@ -35,6 +38,8 @@ interface PredictiveChartProps {
   showDots?: boolean;
   xAxisFormatter?: (value: string | number) => string;
   yAxisFormatter?: (value: number) => string;
+  enableExport?: boolean;
+  exportFilename?: string;
 }
 
 const COLORS = {
@@ -56,8 +61,12 @@ export function PredictiveChart({
   showDots = false,
   xAxisFormatter,
   yAxisFormatter,
+  enableExport = true,
+  exportFilename = 'predictive-chart-data',
 }: PredictiveChartProps) {
   const [showPredictions, setShowPredictions] = useState(true);
+  const [exportFiltered, setExportFiltered] = useState(false);
+  const { showToast } = useUIStore();
 
   const chartData = useMemo(() => {
     if (!data || data.length === 0) {
@@ -107,6 +116,18 @@ export function PredictiveChart({
     return [value.toFixed(2), name];
   };
 
+  const handleExport = (format: ExportFormat) => {
+    const dataType = exportFiltered ? 'filtered' : 'full';
+    showToast('success', `${dataType} dataset exported successfully as ${format.toUpperCase()}`);
+  };
+
+  const getExportData = () => {
+    if (exportFiltered) {
+      return chartData.filter(point => !point.predicted);
+    }
+    return chartData;
+  };
+
   return (
     <ChartContainer
       className={cn('min-h-[300px]', className)}
@@ -117,25 +138,49 @@ export function PredictiveChart({
       height={height}
     >
       <div className="space-y-4">
-        <div className="flex items-center justify-end">
-          <Button
-            onClick={() => setShowPredictions(!showPredictions)}
-            variant="ghost"
-            size="sm"
-            className="gap-2"
-          >
-            {showPredictions ? (
-              <>
-                <Eye className="w-4 h-4" />
-                <span>Hide Predictions</span>
-              </>
-            ) : (
-              <>
-                <EyeOff className="w-4 h-4" />
-                <span>Show Predictions</span>
-              </>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {enableExport && (
+              <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer data-custom-cursor-mount">
+                <input
+                  type="checkbox"
+                  checked={exportFiltered}
+                  onChange={(e) => setExportFiltered(e.target.checked)}
+                  className="w-4 h-4 rounded border-fire/30 bg-shadow text-fire focus:ring-2 focus:ring-fire focus:ring-offset-0 cursor-pointer"
+                />
+                <span>Export historical only</span>
+              </label>
             )}
-          </Button>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => setShowPredictions(!showPredictions)}
+              variant="ghost"
+              size="sm"
+              className="gap-2"
+            >
+              {showPredictions ? (
+                <>
+                  <Eye className="w-4 h-4" />
+                  <span>Hide Predictions</span>
+                </>
+              ) : (
+                <>
+                  <EyeOff className="w-4 h-4" />
+                  <span>Show Predictions</span>
+                </>
+              )}
+            </Button>
+            {enableExport && (
+              <ExportButton
+                data={getExportData()}
+                filename={exportFilename}
+                onExport={handleExport}
+                variant="ghost"
+                size="sm"
+              />
+            )}
+          </div>
         </div>
 
         <div className="w-full">
