@@ -140,3 +140,90 @@
 .bg-fire {
   background-color: #FF6B35;
 }
+
+.range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 107, 53, 0.2);
+  outline: none;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.range-slider:hover {
+  background: rgba(255, 107, 53, 0.3);
+}
+
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #FF6B35;
+  cursor: pointer;
+  border-radius: 50%;
+  border: 2px solid #000;
+  box-shadow: 0 0 10px rgba(255, 107, 53, 0.5);
+  transition: all 0.2s ease;
+}
+
+.range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 15px rgba(255, 107, 53, 0.8);
+}
+
+.range-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #FF6B35;
+  cursor: pointer;
+  border-radius: 50%;
+  border: 2px solid #000;
+  box-shadow: 0 0 10px rgba(255, 107, 53, 0.5);
+  transition: all 0.2s ease;
+}
+
+.range-slider::-moz-range-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 15px rgba(255, 107, 53, 0.8);
+}
+
+.rdp-custom {
+  --rdp-cell-size: 36px;
+  --rdp-accent-color: #FF6B35;
+  --rdp-background-color: rgba(255, 107, 53, 0.1);
+  --rdp-accent-color-dark: #ff8c42;
+  --rdp-background-color-dark: rgba(255, 107, 53, 0.2);
+  --rdp-outline: 2px solid var(--rdp-accent-color);
+  --rdp-outline-selected: 2px solid var(--rdp-accent-color);
+  margin: 0;
+}
+
+.rdp-custom .rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
+  background-color: rgba(255, 107, 53, 0.2);
+  color: #FF6B35;
+}
+
+.rdp-custom .rdp-button:focus-visible {
+  outline: var(--rdp-outline);
+}
+
+.rdp-custom .rdp-day_selected {
+  background-color: #FF6B35;
+  color: white;
+  font-weight: 500;
+}
+
+.rdp-custom .rdp-day_selected:hover {
+  background-color: #ff8c42;
+}
+
+.rdp-custom .rdp-nav_button {
+  color: #FF6B35;
+}
+
+.rdp-custom .rdp-nav_button:hover {
+  background-color: rgba(255, 107, 53, 0.2);
+}

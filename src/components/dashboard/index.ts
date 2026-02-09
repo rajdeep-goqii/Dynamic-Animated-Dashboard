@@ -11,6 +11,9 @@ export { DataTable } from './DataTable';
 export type { DataTableProps } from './DataTable';
 export { DataTableExample } from './DataTableExample';
 export { DataTableAdvancedExample } from './DataTableAdvancedExample';
+export { FilterPanel } from './FilterPanel';
+export type { FilterPanelProps, CategoryOption, MetricOption } from './FilterPanel';
+export { FilterPanelExample } from './FilterPanelExample';
 
 // DataTable types and utilities
 export type {
